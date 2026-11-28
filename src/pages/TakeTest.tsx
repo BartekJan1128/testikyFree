@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Loader2, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, Flag, HelpCircle, Loader2, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
+import { toast } from 'sonner'
 import { errMsg, shuffle } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ErrorAlert, Loading, Page } from '@/components/common'
@@ -31,6 +32,7 @@ type TakeTestData = {
   shuffle_answers: boolean
   questions: TakeQuestion[]
 }
+type Solution = { correct: number[]; pairs: Record<string, string> }
 type ProgressState = {
   order: number[]
   answerOrder: Record<number, number[]>
@@ -74,12 +76,22 @@ export default function TakeTest() {
   const [error, setError] = useState<string | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [flags, setFlags] = useState<Set<number>>(new Set())
+  // nápověda „?“: načtená řešení a otázky, u kterých je právě zobrazené
+  const [solutions, setSolutions] = useState<Record<number, Solution>>({})
+  const [revealed, setRevealed] = useState<Set<number>>(new Set())
+  const [loadingHint, setLoadingHint] = useState(false)
 
   useEffect(() => {
     supabase.rpc('get_test_for_taking', { p_test_id: testId }).then(({ data, error }) => {
       if (error) return setError(errMsg(error))
       const t = data as TakeTestData
       setTest(t)
+      supabase
+        .from('question_flags')
+        .select('question_id')
+        .in('question_id', t.questions.map((q) => q.id))
+        .then(({ data }) => setFlags(new Set((data ?? []).map((r) => Number(r.question_id)))))
       const ids = new Set(t.questions.map((q) => q.id))
       const saved = loadProgress(storageKey)
       if (saved && saved.order.length === ids.size && saved.order.every((x) => ids.has(x))) {
@@ -130,6 +142,58 @@ export default function TakeTest() {
     [q],
   )
 
+  // vlaječky jsou uložené v DB u uživatele a platí napříč pokusy
+  const toggleFlag = useCallback(
+    async (qid: number) => {
+      const on = !flags.has(qid)
+      const apply = (v: boolean) =>
+        setFlags((f) => {
+          const n = new Set(f)
+          if (v) n.add(qid)
+          else n.delete(qid)
+          return n
+        })
+      apply(on)
+      const { error } = on
+        ? await supabase.from('question_flags').upsert({ question_id: qid }, { onConflict: 'user_id,question_id', ignoreDuplicates: true })
+        : await supabase.from('question_flags').delete().eq('question_id', qid)
+      if (error) {
+        apply(!on)
+        toast.error(`Vlaječku se nepodařilo uložit: ${errMsg(error)}`)
+      }
+    },
+    [flags],
+  )
+
+  async function toggleHint(qid: number) {
+    if (revealed.has(qid)) {
+      setRevealed((r) => {
+        const n = new Set(r)
+        n.delete(qid)
+        return n
+      })
+      return
+    }
+    if (!solutions[qid]) {
+      setLoadingHint(true)
+      const { data, error } = await supabase.rpc('get_question_solution', { p_question_id: qid })
+      setLoadingHint(false)
+      if (error) return toast.error(`Správnou odpověď se nepodařilo načíst: ${errMsg(error)}`)
+      const sol = data as Solution
+      setSolutions((s) => ({ ...s, [qid]: { correct: (sol.correct ?? []).map(Number), pairs: sol.pairs ?? {} } }))
+    }
+    setRevealed((r) => new Set(r).add(qid))
+  }
+
+  async function copy(text: string, what: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(`${what} zkopírováno`)
+    } catch {
+      toast.error('Kopírování se nepovedlo')
+    }
+  }
+
   // klávesové zkratky: A–Z / 1–9 výběr, šipky navigace
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -169,6 +233,11 @@ export default function TakeTest() {
   const answeredCount = progress.order.filter(isAnswered).length
   const unanswered = total - answeredCount
   const isLast = progress.idx === total - 1
+  const flaggedSet = flags
+  const isFlagged = flaggedSet.has(q.id)
+  const solution = revealed.has(q.id) ? solutions[q.id] : undefined
+  // označené otázky v pořadí testu
+  const flaggedList = progress.order.map((qid, i) => ({ qid, i })).filter((x) => flaggedSet.has(x.qid))
 
   function buildAnswers() {
     const out: Record<number, number[] | Record<number, string>> = { ...progress!.selected }
@@ -216,11 +285,53 @@ export default function TakeTest() {
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_272px]">
         <section className="rounded-2xl border bg-card p-5 sm:p-8">
           <div className="mb-6 space-y-3">
-            <div className="flex items-baseline justify-between text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
               <span>
                 Otázka <span className="font-semibold text-foreground tabular-nums">{progress.idx + 1}</span> z {total}
               </span>
-              <span className="text-xs tabular-nums">ID {q.id}</span>
+              <span className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => copy(String(q.id), 'ID')}
+                  title="Zkopírovat ID otázky"
+                  className="group/id inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs tabular-nums transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  ID {q.id}
+                  <Copy className="size-3.5 opacity-60 group-hover/id:opacity-100" />
+                </button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => copy(q.text, 'Text otázky')}
+                  title="Zkopírovat text otázky"
+                  aria-label="Zkopírovat text otázky"
+                  className="-my-1 size-7"
+                >
+                  <Copy />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => toggleHint(q.id)}
+                  disabled={loadingHint}
+                  aria-pressed={!!solution}
+                  title={solution ? 'Skrýt správnou odpověď' : 'Ukázat správnou odpověď'}
+                  aria-label={solution ? 'Skrýt správnou odpověď' : 'Ukázat správnou odpověď'}
+                  className={cn('-my-1 size-7', solution && 'bg-success-soft text-success hover:bg-success-soft hover:text-success')}
+                >
+                  {loadingHint ? <Loader2 className="animate-spin" /> : <HelpCircle />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={isFlagged}
+                  onClick={() => toggleFlag(q.id)}
+                  className={cn('-my-1 h-7 px-2', isFlagged && 'bg-warning-soft text-warning hover:bg-warning-soft hover:text-warning')}
+                >
+                  <Flag className={cn(isFlagged && 'fill-current')} />
+                  {isFlagged ? 'Označeno' : 'Označit'}
+                </Button>
+              </span>
             </div>
             <Progress value={((progress.idx + 1) / total) * 100} className="h-1" />
           </div>
@@ -243,11 +354,28 @@ export default function TakeTest() {
                 value={progress.matches[q.id] ?? {}}
                 onChange={(v) => setProgress((p) => (p ? { ...p, matches: { ...p.matches, [q.id]: v } } : p))}
               />
+              {solution && (
+                <div className="mt-4 overflow-hidden rounded-lg border border-success/50 bg-success-soft">
+                  <div className="border-b border-success/30 px-3 py-2 text-xs font-medium text-success">Správné přiřazení</div>
+                  <ul className="divide-y divide-success/20">
+                    {answers.map((a) => (
+                      <li key={a.id} className="grid gap-1 px-3 py-2 text-sm sm:grid-cols-[1fr_1fr] sm:gap-4">
+                        <RichText as="span" text={a.text} className="min-w-0" />
+                        <span className="flex min-w-0 items-start gap-1.5 font-medium text-success">
+                          <Check className="mt-0.5 size-4 shrink-0" strokeWidth={2.5} />
+                          <RichText as="span" text={solution.pairs[String(a.id)] ?? ''} className="min-w-0" />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
           <div className="mt-6 space-y-2.5" role={q.multiple ? 'group' : 'radiogroup'}>
             {answers.map((a, i) => {
               const on = selected.includes(a.id)
+              const correct = !!solution?.correct.includes(a.id)
               return (
                 <button
                   key={a.id}
@@ -258,6 +386,7 @@ export default function TakeTest() {
                   className={cn(
                     'group flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
                     on ? 'border-primary/60 bg-accent/50' : 'hover:border-foreground/20 hover:bg-muted/60',
+                    correct && 'border-success/60 bg-success-soft ring-2 ring-success/40 hover:border-success/60 hover:bg-success-soft',
                   )}
                 >
                   <span
@@ -269,9 +398,12 @@ export default function TakeTest() {
                   >
                     {on && q.multiple ? <Check className="size-4" strokeWidth={3} /> : LETTERS[i]}
                   </span>
-                  <span className="min-w-0 pt-0.5 leading-relaxed">
+                  <span className="min-w-0 flex-1 pt-0.5 leading-relaxed">
                     <RichText as="span" text={a.text} className={cn(on && 'font-medium')} />
                   </span>
+                  {correct && (
+                    <span className="mt-0.5 shrink-0 rounded-full bg-success px-2 py-0.5 text-xs font-medium text-background">Správná</span>
+                  )}
                 </button>
               )
             })}
@@ -301,23 +433,50 @@ export default function TakeTest() {
             <h3 className="font-semibold">Přehled</h3>
             <span className="text-sm text-muted-foreground tabular-nums">{answeredCount} / {total}</span>
           </div>
+          {flaggedList.length > 0 && (
+            <div className="mb-3 shrink-0 border-b pb-3">
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-warning">
+                <Flag className="size-3.5 fill-current" /> Označené {flaggedList.length}
+              </div>
+              <div className="flex max-h-[84px] flex-wrap gap-1.5 overflow-y-auto p-1">
+                {flaggedList.map(({ qid, i }) => (
+                  <button
+                    key={qid}
+                    onClick={() => go(i)}
+                    title={`Otázka ${i + 1}, ID ${qid}`}
+                    className={cn(
+                      'h-8 min-w-9 rounded-md bg-warning-soft px-2 text-xs font-semibold text-warning tabular-nums ring-1 ring-warning/50 transition-colors ring-inset hover:bg-warning/20',
+                      i === progress.idx && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+                    )}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="-mr-2 grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-1.5 overflow-y-auto py-1 pr-2 pl-1">
             {progress.order.map((qid, i) => {
               const answered = isAnswered(qid)
               const current = i === progress.idx
+              const flagged = flaggedSet.has(qid)
               return (
                 <button
                   key={qid}
                   data-current={current || undefined}
                   onClick={() => go(i)}
-                  title={`Otázka ${i + 1}, ID ${qid}`}
+                  title={`Otázka ${i + 1}, ID ${qid}${flagged ? ', označeno' : ''}`}
                   className={cn(
-                    'h-9 rounded-md text-xs font-semibold tabular-nums transition-colors',
+                    'relative h-9 rounded-md text-xs font-semibold tabular-nums transition-colors',
                     answered ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent',
+                    flagged && !current && 'ring-2 ring-warning ring-inset',
                     current && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
                   )}
                 >
                   {i + 1}
+                  {flagged && (
+                    <Flag className="absolute -top-1 -right-1 size-3 fill-warning text-warning" strokeWidth={2.5} />
+                  )}
                 </button>
               )
             })}

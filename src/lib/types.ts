@@ -27,6 +27,8 @@ export type Answer = {
   match_text: string | null
   is_correct: boolean
   position: number
+  /** uživatel si otázku při vyplňování označil vlaječkou */
+  flagged: boolean
 }
 
 export type Question = {
@@ -67,6 +69,8 @@ export type AttemptAnswer = {
   selected_matches: Record<string, string> | null
   is_correct: boolean
   position: number
+  /** otázka měla při odevzdání vlaječku */
+  flagged: boolean
 }
 
 export type MyTest = {

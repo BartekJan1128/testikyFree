@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, Lightbulb, Pencil, RotateCcw, SearchX, Trophy, X } from 'lucide-react'
+import { toast } from 'sonner'
+import { Check, Flag, Lightbulb, Pencil, RotateCcw, SearchX, Trophy, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import type { Attempt, AttemptAnswer } from '@/lib/types'
@@ -25,6 +26,8 @@ export default function AttemptReview() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
+  // aktuální vlaječky uživatele (platí napříč pokusy); pořadí řídí snapshot z odevzdání
+  const [flags, setFlags] = useState<Set<number> | null>(null)
 
   useEffect(() => {
     ;(async () => {
@@ -34,10 +37,18 @@ export default function AttemptReview() {
       ])
       if (a.error || b.error) return setError(errMsg(a.error || b.error))
       if (!a.data) return setError('Tenhle pokus neexistuje, nebo k němu nemáš přístup.')
-      setAttempt(a.data as Attempt)
-      setItems((b.data as AttemptAnswer[]) ?? [])
+      const att = a.data as Attempt
+      const rows = (b.data as AttemptAnswer[]) ?? []
+      // otázky s vlaječkou první, jinak pořadí z testu
+      rows.sort((x, y) => Number(!!y.flagged) - Number(!!x.flagged) || x.position - y.position)
+      setAttempt(att)
+      setItems(rows)
+      if (att.user_id === session?.user.id && rows.length) {
+        const f = await supabase.from('question_flags').select('question_id').in('question_id', rows.map((r) => r.question_id))
+        if (!f.error) setFlags(new Set(f.data.map((r) => Number(r.question_id))))
+      }
     })()
-  }, [id])
+  }, [id, session?.user.id])
 
   const matcher = useMemo(() => makeQuestionMatcher(query), [query])
   const visible = items.filter(
@@ -54,6 +65,28 @@ export default function AttemptReview() {
   const wrong = items.filter((i) => !i.is_correct).length
   const right = items.length - wrong
   const duration = fmtDuration(attempt.started_at, attempt.finished_at)
+
+  const flaggedCount = items.filter((i) => i.flagged).length
+
+  async function toggleFlag(qid: number) {
+    if (!flags) return
+    const on = !flags.has(qid)
+    const apply = (v: boolean) =>
+      setFlags((f) => {
+        const n = new Set(f)
+        if (v) n.add(qid)
+        else n.delete(qid)
+        return n
+      })
+    apply(on)
+    const { error } = on
+      ? await supabase.from('question_flags').upsert({ question_id: qid }, { onConflict: 'user_id,question_id', ignoreDuplicates: true })
+      : await supabase.from('question_flags').delete().eq('question_id', qid)
+    if (error) {
+      apply(!on)
+      toast.error(`Vlaječku se nepodařilo uložit: ${errMsg(error)}`)
+    }
+  }
 
   function jumpTo(it: AttemptAnswer) {
     const go = () => document.getElementById(`r-${it.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -132,7 +165,15 @@ export default function AttemptReview() {
             </EmptyState>
           ) : (
             <div className="space-y-4">
-              {visible.map((it) => <ReviewItem key={it.id} item={it} own={isOwn} />)}
+              {visible.map((it) => (
+                <ReviewItem
+                  key={it.id}
+                  item={it}
+                  own={isOwn}
+                  flagOn={flags ? flags.has(it.question_id) : it.flagged}
+                  onFlag={flags ? () => toggleFlag(it.question_id) : undefined}
+                />
+              ))}
             </div>
           )}
         </div>
@@ -142,18 +183,25 @@ export default function AttemptReview() {
             <h3 className="font-semibold">Přehled</h3>
             <span className="text-sm text-muted-foreground tabular-nums">{right} / {items.length}</span>
           </div>
-          <div className="-mr-2 grid max-h-[calc(100vh-200px)] grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-1.5 overflow-y-auto pr-2">
+          {flaggedCount > 0 && (
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-warning">
+              <Flag className="size-3.5 fill-current" /> Označené {flaggedCount} jsou první
+            </div>
+          )}
+          <div className="-mr-2 grid max-h-[calc(100vh-200px)] grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-1.5 overflow-y-auto py-1 pr-2 pl-1">
             {items.map((it) => (
               <button
                 key={it.id}
-                title={`Otázka ${it.position}, ID ${it.question_id}`}
+                title={`Otázka ${it.position}, ID ${it.question_id}${it.flagged ? ', označeno' : ''}`}
                 onClick={() => jumpTo(it)}
                 className={cn(
-                  'h-9 rounded-md text-xs font-semibold tabular-nums transition-opacity hover:opacity-80',
+                  'relative h-9 rounded-md text-xs font-semibold tabular-nums transition-opacity hover:opacity-80',
                   it.is_correct ? 'bg-success-soft text-success' : 'bg-danger-soft text-destructive',
+                  it.flagged && 'ring-2 ring-warning ring-inset',
                 )}
               >
                 {it.position}
+                {it.flagged && <Flag className="absolute -top-1 -right-1 size-3 fill-warning text-warning" strokeWidth={2.5} />}
               </button>
             ))}
           </div>
@@ -163,10 +211,10 @@ export default function AttemptReview() {
   )
 }
 
-function ReviewItem({ item, own }: { item: AttemptAnswer; own: boolean }) {
+function ReviewItem({ item, own, flagOn, onFlag }: { item: AttemptAnswer; own: boolean; flagOn: boolean; onFlag?: () => void }) {
   const sel = new Set(item.selected_answer_ids.map(Number))
   return (
-    <article id={`r-${item.id}`} className="scroll-mt-24 rounded-xl border bg-card p-5 sm:p-6">
+    <article id={`r-${item.id}`} className={cn('scroll-mt-24 rounded-xl border bg-card p-5 sm:p-6', item.flagged && 'border-warning/50')}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span
           className={cn(
@@ -181,6 +229,25 @@ function ReviewItem({ item, own }: { item: AttemptAnswer; own: boolean }) {
         <QuestionId id={item.question_id} />
         {item.question_type === 'match' && <Badge variant="secondary">Přiřazování</Badge>}
         {item.question_type !== 'match' && sel.size === 0 && <Badge variant="outline" className="text-warning">Bez odpovědi</Badge>}
+        {onFlag ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={flagOn}
+            onClick={onFlag}
+            title={flagOn ? 'Zrušit vlaječku' : 'Označit vlaječkou'}
+            className={cn('ml-auto h-7 px-2 text-muted-foreground', flagOn && 'bg-warning-soft text-warning hover:bg-warning-soft hover:text-warning')}
+          >
+            <Flag className={cn(flagOn && 'fill-current')} />
+            {flagOn ? 'Označeno' : 'Označit'}
+          </Button>
+        ) : (
+          flagOn && (
+            <Badge variant="outline" className="ml-auto gap-1 border-warning/50 text-warning">
+              <Flag className="fill-current" /> Označeno
+            </Badge>
+          )
+        )}
       </div>
       <RichText text={item.question_text} className="leading-relaxed font-medium" />
       {item.question_type === 'match' ? (

@@ -88,6 +88,16 @@ alter table public.answers add column if not exists match_text text;
 alter table public.attempt_answers add column if not exists question_type text not null default 'choice';
 alter table public.attempt_answers add column if not exists selected_matches jsonb;
 
+-- ---------- Migrace: otázky označené vlaječkou ---------------------------
+-- Vlaječky patří uživateli a platí napříč pokusy, při odevzdání se uloží i do snapshotu.
+create table if not exists public.question_flags (
+  user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  question_id bigint not null references public.questions(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (user_id, question_id)
+);
+alter table public.attempt_answers add column if not exists flagged boolean not null default false;
+
 -- ---------- Pomocné funkce ---------------------------------------------
 
 create or replace function public.is_admin()
@@ -163,6 +173,12 @@ create policy access_select on public.test_access for select to authenticated us
 drop policy if exists access_admin on public.test_access;
 create policy access_admin on public.test_access for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- vlaječky: každý jen své
+alter table public.question_flags enable row level security;
+drop policy if exists question_flags_own on public.question_flags;
+create policy question_flags_own on public.question_flags for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
 -- attempts: vlastní pokusy nebo admin; vkládá se jen přes RPC
 drop policy if exists attempts_select on public.attempts;
 create policy attempts_select on public.attempts for select to authenticated using (user_id = auth.uid() or public.is_admin());
@@ -214,10 +230,30 @@ begin
 end;
 $$;
 
+-- Nápověda při vyplňování: správné řešení jedné otázky (načítá se až na vyžádání)
+--   choice: {"correct": [answer_id, ...]}
+--   match:  {"pairs": {"<answer_id>": "správná možnost", ...}}
+create or replace function public.get_question_solution(p_question_id bigint)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_test_id bigint;
+begin
+  select test_id into v_test_id from questions where id = p_question_id;
+  if auth.uid() is null or v_test_id is null or not public.has_test_access(v_test_id) then
+    raise exception 'Nemáš přístup k této otázce.';
+  end if;
+
+  return jsonb_build_object(
+    'correct', coalesce((select jsonb_agg(a.id order by a.id) from answers a where a.question_id = p_question_id and a.is_correct), '[]'::jsonb),
+    'pairs', coalesce((select jsonb_object_agg(a.id::text, a.match_text) from answers a
+                       where a.question_id = p_question_id and a.text <> '' and coalesce(a.match_text, '') <> ''), '{}'::jsonb)
+  );
+end;
+$$;
+
 -- Odevzdání testu.
 --   výběr:       p_answers = {"<question_id>": [answer_id, ...]}
 --   přiřazování: p_answers = {"<question_id>": {"<answer_id>": "text vybrané možnosti", ...}}
--- Vyhodnocení probíhá na serveru, výsledek se uloží i se snapshotem otázek.
+-- Vyhodnocení probíhá na serveru, výsledek se uloží i se snapshotem otázek (vč. vlaječek uživatele).
 create or replace function public.submit_attempt(p_test_id bigint, p_answers jsonb, p_started_at timestamptz default null)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare
@@ -279,12 +315,13 @@ begin
 
     if v_ok then v_correct := v_correct + 1; end if;
 
-    insert into attempt_answers (attempt_id, question_id, question_type, question_text, explanation, answers, selected_answer_ids, selected_matches, is_correct, position)
+    insert into attempt_answers (attempt_id, question_id, question_type, question_text, explanation, answers, selected_answer_ids, selected_matches, is_correct, position, flagged)
     values (
       v_attempt_id, q.id, q.type, q.text, q.explanation,
       coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'text', a.text, 'is_correct', a.is_correct, 'match_text', a.match_text) order by a.position, a.id)
                 from answers a where a.question_id = q.id), '[]'::jsonb),
-      v_selected, v_matches, v_ok, v_pos
+      v_selected, v_matches, v_ok, v_pos,
+      exists (select 1 from question_flags f where f.user_id = auth.uid() and f.question_id = q.id)
     );
   end loop;
 
@@ -368,10 +405,12 @@ end;
 $$;
 
 revoke execute on function public.get_test_for_taking(bigint) from anon, public;
+revoke execute on function public.get_question_solution(bigint) from anon, public;
 revoke execute on function public.submit_attempt(bigint, jsonb, timestamptz) from anon, public;
 revoke execute on function public.get_leaderboard(bigint) from anon, public;
 revoke execute on function public.import_questions(bigint, jsonb, boolean) from anon, public;
 grant execute on function public.get_test_for_taking(bigint) to authenticated;
+grant execute on function public.get_question_solution(bigint) to authenticated;
 grant execute on function public.submit_attempt(bigint, jsonb, timestamptz) to authenticated;
 grant execute on function public.get_leaderboard(bigint) to authenticated;
 grant execute on function public.import_questions(bigint, jsonb, boolean) to authenticated;
