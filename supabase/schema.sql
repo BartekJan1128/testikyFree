@@ -98,6 +98,9 @@ create table if not exists public.question_flags (
 );
 alter table public.attempt_answers add column if not exists flagged boolean not null default false;
 
+-- ---------- Migrace: simulace testu (náhodný výběr otázek) ---------------
+alter table public.attempts add column if not exists is_simulation boolean not null default false;
+
 -- ---------- Pomocné funkce ---------------------------------------------
 
 create or replace function public.is_admin()
@@ -253,8 +256,10 @@ $$;
 -- Odevzdání testu.
 --   výběr:       p_answers = {"<question_id>": [answer_id, ...]}
 --   přiřazování: p_answers = {"<question_id>": {"<answer_id>": "text vybrané možnosti", ...}}
+--   p_question_ids: simulace = jen tyhle otázky (náhodný výběr), null = celý test
 -- Vyhodnocení probíhá na serveru, výsledek se uloží i se snapshotem otázek (vč. vlaječek uživatele).
-create or replace function public.submit_attempt(p_test_id bigint, p_answers jsonb, p_started_at timestamptz default null)
+drop function if exists public.submit_attempt(bigint, jsonb, timestamptz);
+create or replace function public.submit_attempt(p_test_id bigint, p_answers jsonb, p_started_at timestamptz default null, p_question_ids bigint[] default null)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare
   v_attempt_id bigint;
@@ -275,11 +280,13 @@ begin
 
   select title into v_title from tests where id = p_test_id;
 
-  insert into attempts (test_id, test_title, user_id, started_at, correct_count, total_count, score_pct)
-  values (p_test_id, v_title, auth.uid(), p_started_at, 0, 0, 0)
+  insert into attempts (test_id, test_title, user_id, started_at, correct_count, total_count, score_pct, is_simulation)
+  values (p_test_id, v_title, auth.uid(), p_started_at, 0, 0, 0, p_question_ids is not null)
   returning id into v_attempt_id;
 
-  for q in select * from questions where test_id = p_test_id order by position, id loop
+  for q in select * from questions
+           where test_id = p_test_id and (p_question_ids is null or id = any(p_question_ids))
+           order by position, id loop
     v_pos := v_pos + 1;
     v_total := v_total + 1;
 
@@ -348,7 +355,7 @@ begin
       a.user_id, p.display_name, a.score_pct, a.correct_count, a.total_count,
       count(*) over (partition by a.user_id), max(a.finished_at) over (partition by a.user_id)
     from attempts a join profiles p on p.id = a.user_id
-    where a.test_id = p_test_id
+    where a.test_id = p_test_id and not a.is_simulation  -- simulace se do žebříčku nepočítají
     order by a.user_id, a.score_pct desc, a.finished_at asc;
 end;
 $$;
@@ -406,12 +413,12 @@ $$;
 
 revoke execute on function public.get_test_for_taking(bigint) from anon, public;
 revoke execute on function public.get_question_solution(bigint) from anon, public;
-revoke execute on function public.submit_attempt(bigint, jsonb, timestamptz) from anon, public;
+revoke execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[]) from anon, public;
 revoke execute on function public.get_leaderboard(bigint) from anon, public;
 revoke execute on function public.import_questions(bigint, jsonb, boolean) from anon, public;
 grant execute on function public.get_test_for_taking(bigint) to authenticated;
 grant execute on function public.get_question_solution(bigint) to authenticated;
-grant execute on function public.submit_attempt(bigint, jsonb, timestamptz) to authenticated;
+grant execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[]) to authenticated;
 grant execute on function public.get_leaderboard(bigint) to authenticated;
 grant execute on function public.import_questions(bigint, jsonb, boolean) to authenticated;
 
@@ -421,7 +428,7 @@ returns table (id bigint, title text, description text, question_count bigint, b
 language sql stable security definer set search_path = public as $$
   select t.id, t.title, t.description,
     (select count(*) from questions q where q.test_id = t.id),
-    (select max(a.score_pct) from attempts a where a.test_id = t.id and a.user_id = auth.uid()),
+    (select max(a.score_pct) from attempts a where a.test_id = t.id and a.user_id = auth.uid() and not a.is_simulation),
     (select count(*) from attempts a where a.test_id = t.id and a.user_id = auth.uid()),
     (select max(a.finished_at) from attempts a where a.test_id = t.id and a.user_id = auth.uid())
   from tests t

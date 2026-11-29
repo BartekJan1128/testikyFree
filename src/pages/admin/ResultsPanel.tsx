@@ -67,7 +67,10 @@ export default function ResultsPanel({ testId }: { testId: number }) {
             {rows.map((r) => (
               <TableRow key={r.id} className="cursor-pointer" onClick={() => navigate(`/attempt/${r.id}`)}>
                 <TableCell className="pl-5">
-                  <div className="font-medium">{r.profiles?.display_name}</div>
+                  <div className="font-medium">
+                    {r.profiles?.display_name}
+                    {r.is_simulation && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">Simulace</span>}
+                  </div>
                   <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
                 </TableCell>
                 <TableCell className="text-right"><Score pct={r.score_pct} /></TableCell>

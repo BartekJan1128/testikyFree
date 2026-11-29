@@ -106,7 +106,14 @@ export default function AttemptReview() {
       <section className="mb-6 rounded-2xl border bg-card p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold sm:text-3xl">{attempt.test_title}</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">
+              {attempt.test_title}
+              {attempt.is_simulation && (
+                <span className="ml-3 inline-block rounded-full bg-accent px-2.5 py-0.5 align-middle text-xs font-semibold text-accent-foreground">
+                  Simulace
+                </span>
+              )}
+            </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {!isOwn && (
                 <>
@@ -137,7 +144,7 @@ export default function AttemptReview() {
 
         <div className="mt-6 flex flex-wrap gap-2">
           {attempt.test_id && isOwn && (
-            <Button asChild><Link to={`/test/${attempt.test_id}`}><RotateCcw /> Zkusit znovu</Link></Button>
+            <Button asChild><Link to={`/test/${attempt.test_id}${attempt.is_simulation ? '?sim=1' : ''}`}><RotateCcw /> {attempt.is_simulation ? 'Nová simulace' : 'Zkusit znovu'}</Link></Button>
           )}
           {attempt.test_id && (
             <Button variant="outline" asChild><Link to={`/leaderboard/${attempt.test_id}`}><Trophy /> Žebříček</Link></Button>

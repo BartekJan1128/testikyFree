@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Copy, Flag, HelpCircle, Loader2, Send } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Check, Copy, Dices, Flag, HelpCircle, Loader2, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { toast } from 'sonner'
-import { errMsg, shuffle } from '@/lib/format'
+import { errMsg, shuffle, SIM_SIZE } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ErrorAlert, Loading, Page } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -69,7 +69,10 @@ export default function TakeTest() {
   const testId = Number(id)
   const { session } = useAuth()
   const navigate = useNavigate()
-  const storageKey = `testiky:progress:${session?.user.id}:${testId}`
+  // simulace: náhodný výběr SIM_SIZE otázek, vlastní uložený průběh
+  const [params] = useSearchParams()
+  const sim = params.get('sim') === '1'
+  const storageKey = `testiky:progress:${session?.user.id}:${testId}${sim ? ':sim' : ''}`
 
   const [test, setTest] = useState<TakeTestData | null>(null)
   const [progress, setProgress] = useState<ProgressState | null>(null)
@@ -94,18 +97,22 @@ export default function TakeTest() {
         .then(({ data }) => setFlags(new Set((data ?? []).map((r) => Number(r.question_id)))))
       const ids = new Set(t.questions.map((q) => q.id))
       const saved = loadProgress(storageKey)
-      if (saved && saved.order.length === ids.size && saved.order.every((x) => ids.has(x))) {
+      const expected = sim ? Math.min(SIM_SIZE, ids.size) : ids.size
+      if (saved && saved.order.length === expected && saved.order.every((x) => ids.has(x))) {
         setProgress({ ...saved, matches: saved.matches ?? {} })
         return
       }
-      const order = (t.shuffle_questions ? shuffle(t.questions) : t.questions).map((q) => q.id)
+      // simulace: náhodných SIM_SIZE otázek; bez míchání zůstanou v pořadí testu
+      const pool = sim ? new Set(shuffle(t.questions).slice(0, SIM_SIZE).map((q) => q.id)) : null
+      const picked = pool ? t.questions.filter((q) => pool.has(q.id)) : t.questions
+      const order = (t.shuffle_questions ? shuffle(picked) : picked).map((q) => q.id)
       const answerOrder: Record<number, number[]> = {}
       t.questions.forEach((q) => {
         answerOrder[q.id] = (t.shuffle_answers ? shuffle(q.answers) : q.answers).map((a) => a.id)
       })
       setProgress({ order, answerOrder, selected: {}, matches: {}, startedAt: new Date().toISOString(), idx: 0 })
     })
-  }, [testId, storageKey])
+  }, [testId, storageKey, sim])
 
   useEffect(() => {
     if (progress) saveProgress(storageKey, progress)
@@ -258,6 +265,7 @@ export default function TakeTest() {
       p_test_id: testId,
       p_answers: buildAnswers(),
       p_started_at: progress.startedAt,
+      ...(sim ? { p_question_ids: progress.order } : {}),
     })
     if (error) {
       setSubmitting(false)
@@ -273,7 +281,14 @@ export default function TakeTest() {
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">Testy</Link>
-          <h1 className="truncate text-2xl font-bold">{test.title}</h1>
+          <h1 className="flex min-w-0 items-center gap-3 text-2xl font-bold">
+            <span className="truncate">{test.title}</span>
+            {sim && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                <Dices className="size-3.5" /> Simulace · {total} otázek
+              </span>
+            )}
+          </h1>
         </div>
         <Button variant="outline" onClick={() => setConfirmOpen(true)}>
           <Send /> Odevzdat

@@ -35,6 +35,9 @@ export function errMsg(e: unknown) {
   return String(e)
 }
 
+/** počet otázek v simulaci testu */
+export const SIM_SIZE = 40
+
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, Play, Trophy } from 'lucide-react'
+import { BookOpen, Dices, Play, Trophy } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import type { MyTest } from '@/lib/types'
-import { errMsg, fmtDate, fmtPct } from '@/lib/format'
+import { errMsg, fmtDate, fmtPct, SIM_SIZE } from '@/lib/format'
 import { EmptyState, ErrorAlert, Page, PageHeader, Score } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -23,7 +23,7 @@ export default function Dashboard() {
     })
   }, [])
 
-  const done = tests?.filter((t) => t.attempts_count > 0) ?? []
+  const done = tests?.filter((t) => t.best_pct != null) ?? []
   const avgBest = done.length ? done.reduce((s, t) => s + Number(t.best_pct ?? 0), 0) / done.length : null
 
   return (
@@ -65,13 +65,13 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="flex items-center gap-6 sm:w-48 sm:justify-end">
-                {t.attempts_count > 0 ? (
-                  <div className="text-right">
+                {t.best_pct != null ? (
+                  <div className="text-right" title="Nejlepší výsledek z celého testu (simulace se nepočítají)">
                     <div className="text-xs text-muted-foreground">Nejlepší</div>
                     <Score pct={t.best_pct} className="text-xl" />
                   </div>
                 ) : (
-                  <span className="text-sm text-muted-foreground">Ještě nevyplněno</span>
+                  <span className="text-sm text-muted-foreground">{t.attempts_count ? 'Jen simulace' : 'Ještě nevyplněno'}</span>
                 )}
                 {t.attempts_count > 0 && (
                   <div className="text-right">
@@ -80,14 +80,23 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button variant="ghost" size="icon" asChild aria-label="Žebříček">
                   <Link to={`/leaderboard/${t.id}`} title="Žebříček"><Trophy /></Link>
                 </Button>
                 {t.question_count > 0 ? (
-                  <Button asChild size="lg">
-                    <Link to={`/test/${t.id}`}><Play /> {t.attempts_count ? 'Znovu' : 'Spustit'}</Link>
-                  </Button>
+                  <>
+                    {t.question_count > SIM_SIZE && (
+                      <Button asChild size="lg" variant="outline">
+                        <Link to={`/test/${t.id}?sim=1`} title={`${SIM_SIZE} náhodně vybraných otázek z testu`}>
+                          <Dices /> Simulace {SIM_SIZE}
+                        </Link>
+                      </Button>
+                    )}
+                    <Button asChild size="lg">
+                      <Link to={`/test/${t.id}`} title={`Všech ${t.question_count} otázek`}><Play /> Celý test</Link>
+                    </Button>
+                  </>
                 ) : (
                   <Button size="lg" disabled variant="outline">Bez otázek</Button>
                 )}

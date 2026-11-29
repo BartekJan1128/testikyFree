@@ -51,6 +51,8 @@ export type Attempt = {
   correct_count: number
   total_count: number
   score_pct: number
+  /** simulace = náhodný výběr otázek, nepočítá se do žebříčku */
+  is_simulation: boolean
   profiles?: { display_name: string | null; email: string } | null
 }
 
