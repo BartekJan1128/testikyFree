@@ -41,6 +41,9 @@ export type Question = {
   answers: Answer[]
 }
 
+/** full = celý test, sim = náhodný výběr, flagged = jen otázky s vlaječkou */
+export type AttemptMode = 'full' | 'sim' | 'flagged'
+
 export type Attempt = {
   id: number
   test_id: number | null
@@ -53,6 +56,7 @@ export type Attempt = {
   score_pct: number
   /** simulace = náhodný výběr otázek, nepočítá se do žebříčku */
   is_simulation: boolean
+  mode: AttemptMode
   profiles?: { display_name: string | null; email: string } | null
 }
 
@@ -83,6 +87,8 @@ export type MyTest = {
   best_pct: number | null
   attempts_count: number
   last_at: string | null
+  /** počet otázek, které má uživatel označené vlaječkou */
+  flagged_count: number
 }
 
 export type ImportQuestion = {

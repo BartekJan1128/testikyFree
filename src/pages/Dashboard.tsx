@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, Dices, Play, Trophy } from 'lucide-react'
+import { BookOpen, Dices, Flag, Play, Trophy } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import type { MyTest } from '@/lib/types'
-import { errMsg, fmtDate, fmtPct, SIM_SIZE } from '@/lib/format'
+import { errMsg, fmtDate, fmtPct, SIM_SIZE, testLink } from '@/lib/format'
 import { EmptyState, ErrorAlert, Page, PageHeader, Score } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -66,12 +66,12 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-6 sm:w-48 sm:justify-end">
                 {t.best_pct != null ? (
-                  <div className="text-right" title="Nejlepší výsledek z celého testu (simulace se nepočítají)">
+                  <div className="text-right" title="Nejlepší výsledek z celého testu (simulace a označené se nepočítají)">
                     <div className="text-xs text-muted-foreground">Nejlepší</div>
                     <Score pct={t.best_pct} className="text-xl" />
                   </div>
                 ) : (
-                  <span className="text-sm text-muted-foreground">{t.attempts_count ? 'Jen simulace' : 'Ještě nevyplněno'}</span>
+                  <span className="text-sm text-muted-foreground">{t.attempts_count ? 'Jen dílčí pokusy' : 'Ještě nevyplněno'}</span>
                 )}
                 {t.attempts_count > 0 && (
                   <div className="text-right">
@@ -86,15 +86,22 @@ export default function Dashboard() {
                 </Button>
                 {t.question_count > 0 ? (
                   <>
+                    {t.flagged_count > 0 && (
+                      <Button asChild size="lg" variant="outline" className="text-warning hover:text-warning">
+                        <Link to={testLink(t.id, 'flagged')} title="Jen otázky, které máš označené vlaječkou">
+                          <Flag className="fill-current" /> Označené {t.flagged_count}
+                        </Link>
+                      </Button>
+                    )}
                     {t.question_count > SIM_SIZE && (
                       <Button asChild size="lg" variant="outline">
-                        <Link to={`/test/${t.id}?sim=1`} title={`${SIM_SIZE} náhodně vybraných otázek z testu`}>
+                        <Link to={testLink(t.id, 'sim')} title={`${SIM_SIZE} náhodně vybraných otázek z testu`}>
                           <Dices /> Simulace {SIM_SIZE}
                         </Link>
                       </Button>
                     )}
                     <Button asChild size="lg">
-                      <Link to={`/test/${t.id}`} title={`Všech ${t.question_count} otázek`}><Play /> Celý test</Link>
+                      <Link to={testLink(t.id)} title={`Všech ${t.question_count} otázek`}><Play /> Celý test</Link>
                     </Button>
                   </>
                 ) : (

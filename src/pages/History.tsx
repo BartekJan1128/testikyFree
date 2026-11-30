@@ -4,7 +4,7 @@ import { ChevronRight, History as HistoryIcon } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import type { Attempt } from '@/lib/types'
-import { errMsg, fmtDate, fmtDuration } from '@/lib/format'
+import { errMsg, fmtDate, fmtDuration, modeLabel } from '@/lib/format'
 import { EmptyState, ErrorAlert, Loading, Page, PageHeader, Score } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -56,7 +56,7 @@ export default function History() {
                 <TableRow key={r.id} className="cursor-pointer" onClick={() => navigate(`/attempt/${r.id}`)}>
                   <TableCell className="pl-5 font-medium">
                     {r.test_title}
-                    {r.is_simulation && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">Simulace</span>}
+                    {modeLabel(r.mode) && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{modeLabel(r.mode)}</span>}
                   </TableCell>
                   <TableCell className="text-right"><Score pct={r.score_pct} /></TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">{r.correct_count}/{r.total_count}</TableCell>

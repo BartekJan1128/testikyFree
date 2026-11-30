@@ -5,7 +5,7 @@ import { Check, Flag, Lightbulb, Pencil, RotateCcw, SearchX, Trophy, X } from 'l
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import type { Attempt, AttemptAnswer } from '@/lib/types'
-import { errMsg, fmtDate, fmtDuration, scoreTone } from '@/lib/format'
+import { errMsg, fmtDate, fmtDuration, modeLabel, scoreTone, testLink } from '@/lib/format'
 import { isIdQuery, makeQuestionMatcher } from '@/lib/search'
 import { cn } from '@/lib/utils'
 import { EmptyState, ErrorAlert, Loading, Page, QuestionId, SearchField } from '@/components/common'
@@ -108,9 +108,9 @@ export default function AttemptReview() {
           <div className="min-w-0">
             <h1 className="text-2xl font-bold sm:text-3xl">
               {attempt.test_title}
-              {attempt.is_simulation && (
+              {modeLabel(attempt.mode) && (
                 <span className="ml-3 inline-block rounded-full bg-accent px-2.5 py-0.5 align-middle text-xs font-semibold text-accent-foreground">
-                  Simulace
+                  {modeLabel(attempt.mode)}
                 </span>
               )}
             </h1>
@@ -144,7 +144,7 @@ export default function AttemptReview() {
 
         <div className="mt-6 flex flex-wrap gap-2">
           {attempt.test_id && isOwn && (
-            <Button asChild><Link to={`/test/${attempt.test_id}${attempt.is_simulation ? '?sim=1' : ''}`}><RotateCcw /> {attempt.is_simulation ? 'Nová simulace' : 'Zkusit znovu'}</Link></Button>
+            <Button asChild><Link to={testLink(attempt.test_id, attempt.mode)}><RotateCcw /> {attempt.mode === 'sim' ? 'Nová simulace' : attempt.mode === 'flagged' ? 'Znovu označené' : 'Zkusit znovu'}</Link></Button>
           )}
           {attempt.test_id && (
             <Button variant="outline" asChild><Link to={`/leaderboard/${attempt.test_id}`}><Trophy /> Žebříček</Link></Button>

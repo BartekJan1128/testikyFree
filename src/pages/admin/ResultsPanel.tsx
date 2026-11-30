@@ -4,7 +4,7 @@ import { BarChart3, Trash2, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import type { Attempt } from '@/lib/types'
-import { errMsg, fmtDate, fmtDuration } from '@/lib/format'
+import { errMsg, fmtDate, fmtDuration, modeLabel } from '@/lib/format'
 import { cleanupImages } from '@/lib/upload'
 import { Confirm, EmptyState, ErrorAlert, Loading, Score, Stat } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -69,7 +69,7 @@ export default function ResultsPanel({ testId }: { testId: number }) {
                 <TableCell className="pl-5">
                   <div className="font-medium">
                     {r.profiles?.display_name}
-                    {r.is_simulation && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">Simulace</span>}
+                    {modeLabel(r.mode) && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{modeLabel(r.mode)}</span>}
                   </div>
                   <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
                 </TableCell>

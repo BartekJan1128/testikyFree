@@ -100,6 +100,11 @@ alter table public.attempt_answers add column if not exists flagged boolean not 
 
 -- ---------- Migrace: simulace testu (náhodný výběr otázek) ---------------
 alter table public.attempts add column if not exists is_simulation boolean not null default false;
+-- režim pokusu: full = celý test, sim = náhodný výběr, flagged = jen otázky s vlaječkou
+alter table public.attempts add column if not exists mode text not null default 'full';
+alter table public.attempts drop constraint if exists attempts_mode_check;
+alter table public.attempts add constraint attempts_mode_check check (mode in ('full', 'sim', 'flagged'));
+update public.attempts set mode = 'sim' where is_simulation and mode = 'full';
 
 -- ---------- Pomocné funkce ---------------------------------------------
 
@@ -256,10 +261,12 @@ $$;
 -- Odevzdání testu.
 --   výběr:       p_answers = {"<question_id>": [answer_id, ...]}
 --   přiřazování: p_answers = {"<question_id>": {"<answer_id>": "text vybrané možnosti", ...}}
---   p_question_ids: simulace = jen tyhle otázky (náhodný výběr), null = celý test
+--   p_question_ids: jen tyhle otázky (simulace / označené), null = celý test
+--   p_mode:         'sim' nebo 'flagged' (jen s p_question_ids)
 -- Vyhodnocení probíhá na serveru, výsledek se uloží i se snapshotem otázek (vč. vlaječek uživatele).
 drop function if exists public.submit_attempt(bigint, jsonb, timestamptz);
-create or replace function public.submit_attempt(p_test_id bigint, p_answers jsonb, p_started_at timestamptz default null, p_question_ids bigint[] default null)
+drop function if exists public.submit_attempt(bigint, jsonb, timestamptz, bigint[]);
+create or replace function public.submit_attempt(p_test_id bigint, p_answers jsonb, p_started_at timestamptz default null, p_question_ids bigint[] default null, p_mode text default null)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare
   v_attempt_id bigint;
@@ -280,8 +287,9 @@ begin
 
   select title into v_title from tests where id = p_test_id;
 
-  insert into attempts (test_id, test_title, user_id, started_at, correct_count, total_count, score_pct, is_simulation)
-  values (p_test_id, v_title, auth.uid(), p_started_at, 0, 0, 0, p_question_ids is not null)
+  insert into attempts (test_id, test_title, user_id, started_at, correct_count, total_count, score_pct, is_simulation, mode)
+  values (p_test_id, v_title, auth.uid(), p_started_at, 0, 0, 0, p_question_ids is not null,
+          case when p_question_ids is null then 'full' when p_mode = 'flagged' then 'flagged' else 'sim' end)
   returning id into v_attempt_id;
 
   for q in select * from questions
@@ -413,24 +421,26 @@ $$;
 
 revoke execute on function public.get_test_for_taking(bigint) from anon, public;
 revoke execute on function public.get_question_solution(bigint) from anon, public;
-revoke execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[]) from anon, public;
+revoke execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[], text) from anon, public;
 revoke execute on function public.get_leaderboard(bigint) from anon, public;
 revoke execute on function public.import_questions(bigint, jsonb, boolean) from anon, public;
 grant execute on function public.get_test_for_taking(bigint) to authenticated;
 grant execute on function public.get_question_solution(bigint) to authenticated;
-grant execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[]) to authenticated;
+grant execute on function public.submit_attempt(bigint, jsonb, timestamptz, bigint[], text) to authenticated;
 grant execute on function public.get_leaderboard(bigint) to authenticated;
 grant execute on function public.import_questions(bigint, jsonb, boolean) to authenticated;
 
 -- Přehled testů dostupných přihlášenému uživateli (+ jeho statistiky)
+drop function if exists public.list_my_tests();  -- změna návratového typu (flagged_count)
 create or replace function public.list_my_tests()
-returns table (id bigint, title text, description text, question_count bigint, best_pct numeric, attempts_count bigint, last_at timestamptz)
+returns table (id bigint, title text, description text, question_count bigint, best_pct numeric, attempts_count bigint, last_at timestamptz, flagged_count bigint)
 language sql stable security definer set search_path = public as $$
   select t.id, t.title, t.description,
     (select count(*) from questions q where q.test_id = t.id),
     (select max(a.score_pct) from attempts a where a.test_id = t.id and a.user_id = auth.uid() and not a.is_simulation),
     (select count(*) from attempts a where a.test_id = t.id and a.user_id = auth.uid()),
-    (select max(a.finished_at) from attempts a where a.test_id = t.id and a.user_id = auth.uid())
+    (select max(a.finished_at) from attempts a where a.test_id = t.id and a.user_id = auth.uid()),
+    (select count(*) from question_flags f join questions q on q.id = f.question_id where q.test_id = t.id and f.user_id = auth.uid())
   from tests t
   where auth.uid() is not null and public.has_test_access(t.id)
   order by t.created_at desc;

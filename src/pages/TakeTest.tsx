@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Copy, Dices, Flag, HelpCircle, Loader2, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Copy, Dices, Flag, FlagOff, HelpCircle, Loader2, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { toast } from 'sonner'
 import { errMsg, shuffle, SIM_SIZE } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { ErrorAlert, Loading, Page } from '@/components/common'
+import { EmptyState, ErrorAlert, Loading, Page } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { RichText } from '@/components/RichText'
@@ -69,14 +69,17 @@ export default function TakeTest() {
   const testId = Number(id)
   const { session } = useAuth()
   const navigate = useNavigate()
-  // simulace: náhodný výběr SIM_SIZE otázek, vlastní uložený průběh
+  // režim: celý test / simulace (náhodných SIM_SIZE) / jen otázky s vlaječkou; každý má vlastní uložený průběh
   const [params] = useSearchParams()
-  const sim = params.get('sim') === '1'
-  const storageKey = `testiky:progress:${session?.user.id}:${testId}${sim ? ':sim' : ''}`
+  const rawMode = params.get('mode') ?? (params.get('sim') === '1' ? 'sim' : 'full')
+  const mode: 'full' | 'sim' | 'flagged' = rawMode === 'sim' || rawMode === 'flagged' ? rawMode : 'full'
+  const subset = mode !== 'full'
+  const storageKey = `testiky:progress:${session?.user.id}:${testId}${subset ? `:${mode}` : ''}`
 
   const [test, setTest] = useState<TakeTestData | null>(null)
   const [progress, setProgress] = useState<ProgressState | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [noFlags, setNoFlags] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [flags, setFlags] = useState<Set<number>>(new Set())
@@ -86,24 +89,36 @@ export default function TakeTest() {
   const [loadingHint, setLoadingHint] = useState(false)
 
   useEffect(() => {
-    supabase.rpc('get_test_for_taking', { p_test_id: testId }).then(({ data, error }) => {
+    ;(async () => {
+      const { data, error } = await supabase.rpc('get_test_for_taking', { p_test_id: testId })
       if (error) return setError(errMsg(error))
       const t = data as TakeTestData
-      setTest(t)
-      supabase
+      const fl = await supabase
         .from('question_flags')
         .select('question_id')
         .in('question_id', t.questions.map((q) => q.id))
-        .then(({ data }) => setFlags(new Set((data ?? []).map((r) => Number(r.question_id)))))
+      const flagged = new Set((fl.data ?? []).map((r) => Number(r.question_id)))
+      setFlags(flagged)
+      setTest(t)
       const ids = new Set(t.questions.map((q) => q.id))
       const saved = loadProgress(storageKey)
-      const expected = sim ? Math.min(SIM_SIZE, ids.size) : ids.size
-      if (saved && saved.order.length === expected && saved.order.every((x) => ids.has(x))) {
+      const savedOk =
+        saved &&
+        saved.order.length > 0 &&
+        saved.order.every((x) => ids.has(x)) &&
+        // označené: rozdělaný běh pokračuje se svou sadou, i když se mezitím vlaječky změnily
+        (mode === 'flagged' || saved.order.length === (mode === 'sim' ? Math.min(SIM_SIZE, ids.size) : ids.size))
+      if (saved && savedOk) {
         setProgress({ ...saved, matches: saved.matches ?? {} })
         return
       }
-      // simulace: náhodných SIM_SIZE otázek; bez míchání zůstanou v pořadí testu
-      const pool = sim ? new Set(shuffle(t.questions).slice(0, SIM_SIZE).map((q) => q.id)) : null
+      if (mode === 'flagged' && flagged.size === 0) {
+        if (fl.error) return setError(errMsg(fl.error))
+        return setNoFlags(true)
+      }
+      // simulace: náhodných SIM_SIZE otázek; označené: jen s vlaječkou; bez míchání zůstanou v pořadí testu
+      const pool =
+        mode === 'sim' ? new Set(shuffle(t.questions).slice(0, SIM_SIZE).map((q) => q.id)) : mode === 'flagged' ? flagged : null
       const picked = pool ? t.questions.filter((q) => pool.has(q.id)) : t.questions
       const order = (t.shuffle_questions ? shuffle(picked) : picked).map((q) => q.id)
       const answerOrder: Record<number, number[]> = {}
@@ -111,8 +126,8 @@ export default function TakeTest() {
         answerOrder[q.id] = (t.shuffle_answers ? shuffle(q.answers) : q.answers).map((a) => a.id)
       })
       setProgress({ order, answerOrder, selected: {}, matches: {}, startedAt: new Date().toISOString(), idx: 0 })
-    })
-  }, [testId, storageKey, sim])
+    })()
+  }, [testId, storageKey, mode])
 
   useEffect(() => {
     if (progress) saveProgress(storageKey, progress)
@@ -229,6 +244,17 @@ export default function TakeTest() {
         <Button variant="outline" asChild><Link to="/"><ArrowLeft /> Zpět na testy</Link></Button>
       </Page>
     )
+  if (noFlags)
+    return (
+      <Page className="space-y-4">
+        <EmptyState icon={FlagOff} title="Nemáš žádné otázky s vlaječkou">
+          Při vyplňování testu si otázky označ tlačítkem Označit, pak si je tady můžeš procvičit samostatně.
+        </EmptyState>
+        <div className="flex justify-center">
+          <Button variant="outline" asChild><Link to="/"><ArrowLeft /> Zpět na testy</Link></Button>
+        </div>
+      </Page>
+    )
   if (!test || !progress || !q) return <Loading label="Načítám test" />
 
   const selected = progress.selected[q.id] ?? []
@@ -265,7 +291,7 @@ export default function TakeTest() {
       p_test_id: testId,
       p_answers: buildAnswers(),
       p_started_at: progress.startedAt,
-      ...(sim ? { p_question_ids: progress.order } : {}),
+      ...(subset ? { p_question_ids: progress.order, p_mode: mode } : {}),
     })
     if (error) {
       setSubmitting(false)
@@ -283,9 +309,14 @@ export default function TakeTest() {
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">Testy</Link>
           <h1 className="flex min-w-0 items-center gap-3 text-2xl font-bold">
             <span className="truncate">{test.title}</span>
-            {sim && (
+            {mode === 'sim' && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
                 <Dices className="size-3.5" /> Simulace · {total} otázek
+              </span>
+            )}
+            {mode === 'flagged' && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                <Flag className="size-3.5 fill-current" /> Označené · {total} {total === 1 ? 'otázka' : total >= 2 && total <= 4 ? 'otázky' : 'otázek'}
               </span>
             )}
           </h1>

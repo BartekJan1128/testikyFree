@@ -38,6 +38,16 @@ export function errMsg(e: unknown) {
 /** počet otázek v simulaci testu */
 export const SIM_SIZE = 40
 
+/** štítek režimu pokusu (null = celý test) */
+export function modeLabel(mode: string | null | undefined): string | null {
+  return mode === 'sim' ? 'Simulace' : mode === 'flagged' ? 'Označené' : null
+}
+
+/** odkaz na spuštění testu v daném režimu */
+export function testLink(testId: number, mode: string | null | undefined = 'full') {
+  return mode === 'sim' || mode === 'flagged' ? `/test/${testId}?mode=${mode}` : `/test/${testId}`
+}
+
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
