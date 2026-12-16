@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
-import { SearchX, Trash2, Upload } from 'lucide-react'
+import { Check, ChevronDown, SearchX, Trash2, Upload } from 'lucide-react'
+import { Select } from 'radix-ui'
+import { cn } from '@/lib/utils'
 import { Confirm, EmptyState, ErrorAlert, Page, PageHeader, SearchField } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { parseAuto } from '@/lib/importParser'
@@ -10,7 +12,43 @@ type Entry = { id: string; question: string; answer: string; chapter?: string }
 type Collection = { name: string; entries: Entry[] }
 const builtin: Collection = { name: 'UML – kompletní otázky', entries: uml }
 const storageKey = 'testiky.search.collections.v1'
-const selectStyle = 'h-9 min-w-0 rounded-lg border border-input bg-background px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring'
+
+function SearchSelect({ label, value, options, onChange, className }: {
+  label: string
+  value: string
+  options: { value: string; label: string }[]
+  onChange: (value: string) => void
+  className?: string
+}) {
+  return (
+    <Select.Root value={value} onValueChange={onChange}>
+      <Select.Trigger aria-label={label} className={cn(
+        'group flex h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-lg border border-input px-3 text-left text-sm font-medium outline-none transition-colors dark:bg-input/30',
+        'hover:border-ring/60 focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-ring [&>span:first-child]:truncate',
+        className,
+      )}>
+        <Select.Value />
+        <Select.Icon asChild>
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content position="popper" sideOffset={5} collisionPadding={12}
+          className="z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg duration-100 animate-in fade-in-0 zoom-in-95">
+          <Select.Viewport className="max-h-[min(18rem,var(--radix-select-content-available-height))] p-1">
+            {options.map(option => (
+              <Select.Item key={option.value} value={option.value}
+                className="flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none data-[state=checked]:font-medium data-[state=checked]:text-primary data-highlighted:bg-accent data-highlighted:text-accent-foreground">
+                <Select.ItemText><span className="wrap-anywhere">{option.label}</span></Select.ItemText>
+                <Select.ItemIndicator><Check className="size-4 text-primary" /></Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  )
+}
 
 function readCollections(): Collection[] {
   try {
@@ -93,10 +131,9 @@ export default function SearchTest() {
       />
       <div className="space-y-4 rounded-xl border bg-card p-4 shadow-xs">
         <div className="flex items-center gap-2">
-          <select aria-label="Sada otázek" className={selectStyle + ' flex-1'} value={selected}
-            onChange={e => choose(Number(e.target.value))}>
-            {all.map((c, i) => <option key={i} value={i}>{c.name} ({c.entries.length})</option>)}
-          </select>
+          <SearchSelect label="Sada otázek" className="flex-1" value={String(selected)}
+            onChange={value => choose(Number(value))}
+            options={all.map((c, i) => ({ value: String(i), label: `${c.name} (${c.entries.length})` }))} />
           {selected > 0 && <Confirm
             trigger={<Button variant="outline" size="icon" aria-label="Smazat sadu"><Trash2 /></Button>}
             title={`Smazat sadu „${current.name}“ z prohlížeče?`} destructive confirmLabel="Smazat"
@@ -104,11 +141,9 @@ export default function SearchTest() {
           />}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <select aria-label="Hledat podle" className={selectStyle} value={field}
-            onChange={e => setField(e.target.value === 'answer' ? 'answer' : 'question')}>
-            <option value="question">Otázka</option>
-            <option value="answer">Odpověď</option>
-          </select>
+          <SearchSelect label="Hledat podle" className="sm:w-36" value={field}
+            onChange={value => setField(value === 'answer' ? 'answer' : 'question')}
+            options={[{ value: 'question', label: 'Otázka' }, { value: 'answer', label: 'Odpověď' }]} />
           <SearchField value={query} onChange={setQuery} className="min-w-0"
             placeholder={field === 'question' ? 'Text nebo číslo otázky…' : 'Text odpovědi…'} />
         </div>
