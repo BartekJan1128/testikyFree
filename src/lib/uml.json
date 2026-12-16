@@ -1,0 +1,1034 @@
+[
+  {
+    "id": "1",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je UML?",
+    "answer": "Unified Modeling Language: otevřený, rozšiřitelný průmyslový standard pro vizuální modelování, schválený sdružením OMG (Object Management Group). Sjednotil předchozí modelovací metodiky a notace (Booch, OMT – Rumbaugh, OOSE – Jacobson). Je navržen tak, aby jej mohly implementovat CASE nástroje, a nezávisí na programovacím jazyce ani platformě."
+  },
+  {
+    "id": "2",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je unifikace?",
+    "answer": "Sjednocení napříč různými doménami: UML lze použít po celou dobu vývoje (od požadavků po implementaci), pro různé typy aplikací a jazyky a s různými metodikami."
+  },
+  {
+    "id": "3",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Příklady domén UML?",
+    "answer": "• metody a notace (sjednocuje dřívější notace),\n• vývojový cyklus (od požadavků po implementaci),\n• aplikační domény (od systémů reálného času po systémy podpory rozhodování),\n• implementační jazyky a platformy,\n• vývojové procesy (UP i jiné),\n• vlastní interní pojmy (UML se snaží o konzistenci svých pojmů)."
+  },
+  {
+    "id": "4",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co není UML?",
+    "answer": "UML není metodikou – nepředepisuje, jak postupovat při vývoji. Metodikou, která UML doplňuje, je Unified Process."
+  },
+  {
+    "id": "5",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Jaký je vztah objektů a UML?",
+    "answer": "Modelování objektů považuje svět za systém vzájemně se ovlivňujících objektů. Objekty obsahují informace a vykonávají funkce. UML modeluje software jako kolekci spolupracujících objektů."
+  },
+  {
+    "id": "6",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je statická struktura UML?",
+    "answer": "Stanoví, jaké typy objektů jsou pro systém důležité a jak spolu souvisejí (vztahy mezi objekty)."
+  },
+  {
+    "id": "7",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je to dynamické chování UML?",
+    "answer": "Zachycuje životní cyklus objektů a to, jak objekty navzájem spolupracují při zajišťování funkcí systému."
+  },
+  {
+    "id": "8",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Jaká je struktura jazyka UML?",
+    "answer": "Stavební bloky, společné (obecné) mechanismy a architektura."
+  },
+  {
+    "id": "9",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Jaké jsou stavební bloky?",
+    "answer": "Předměty, relace a diagramy."
+  },
+  {
+    "id": "10",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co jsou předměty UML?",
+    "answer": "Samotné prvky modelu."
+  },
+  {
+    "id": "11",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co jsou relace UML?",
+    "answer": "Pojítka mezi předměty – určují, jak spolu předměty sémanticky souvisejí."
+  },
+  {
+    "id": "12",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co jsou diagramy UML?",
+    "answer": "Pohledy na model UML, které ukazují kolekce předmětů. Diagram není model – předměty a relace lze z diagramu odstranit, aniž by zmizely z modelu."
+  },
+  {
+    "id": "13",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co řadíme mezi předměty?",
+    "answer": "• strukturní předměty – podstatná jména modelu (třída, rozhraní, případ užití, komponenta, uzel…),\n• předměty chování – slovesa modelu (interakce, stavový automat),\n• seskupovací předmět – balíček (jediná abstrakce seskupování),\n• anotační předmět – poznámka (slouží jako „zvýrazňovač“)."
+  },
+  {
+    "id": "14",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Jaké jsou relace v UML?",
+    "answer": "Závislost, asociace, agregace, kompozice, vnoření (kotva), zobecnění a realizace."
+  },
+  {
+    "id": "15",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Kolik má UML diagramů?",
+    "answer": "13 (UML 2), dělí se na diagramy struktury a diagramy chování."
+  },
+  {
+    "id": "16",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Diagramy struktury UML?",
+    "answer": "Diagram tříd, objektů, balíčků, komponent, nasazení a složené struktury."
+  },
+  {
+    "id": "17",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Diagramy chování?",
+    "answer": "Diagram případů užití, aktivit, stavový automat a diagramy interakce (sekvenční, komunikační, stručný diagram interakcí, diagram časování)."
+  },
+  {
+    "id": "18",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co řadíme za obecnou mechaniku jazyka UML?",
+    "answer": "Specifikace, ornamenty, podskupiny (společná dělení) a mechanismy rozšiřitelnosti."
+  },
+  {
+    "id": "19",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je specifikace?",
+    "answer": "Textový popis funkcí a sémantiky jednotlivých prvků modelu – jádro modelu, jeho sémantický základ."
+  },
+  {
+    "id": "20",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co jsou ornamenty?",
+    "answer": "Informace o prvku modelu vystavené v diagramu, aby se ukázal jeho význam (např. viditelnost, inicializační hodnota). Zvyšují srozumitelnost modelu."
+  },
+  {
+    "id": "21",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co jsou podskupiny?",
+    "answer": "• klasifikátor a instance: klasifikátor je abstraktní typ předmětu (bankovní účet), instance jeho konkrétní výskyt (můj bankovní účet),\n• rozhraní a implementace: rozhraní je dohoda specifikující chování (tlačítka rekordéru), implementace popisuje podrobnosti chování (mechanismus uvnitř)."
+  },
+  {
+    "id": "22",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Mechanismy rozšiřitelnosti?",
+    "answer": "• omezení – přidávají nová pravidla k prvkům modelu (zápis ve složených závorkách),\n• stereotypy – zavádějí nové prvky modelu založené na existujících,\n• označené hodnoty – přidávají prvkům nové vlastnosti; klíčové slovo s hodnotou, např. {autor = Jim}."
+  },
+  {
+    "id": "23",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Stereotypy?",
+    "answer": "Zavádějí nové prvky modelu s jiným významem, založené na existujících prvcích (zápis «název»). Jejich sémantika musí být někde definována. Prvek může mít více stereotypů."
+  },
+  {
+    "id": "24",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Profily?",
+    "answer": "Profil přizpůsobuje UML konkrétnímu účelu (např. platformě .NET). Je to kolekce stereotypů, označených hodnot a omezení."
+  },
+  {
+    "id": "25",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Architektura?",
+    "answer": "Pohled „4+1“: logický pohled, pohled procesů, pohled implementace, pohled nasazení a pohled případů užití, který ostatní pohledy spojuje."
+  },
+  {
+    "id": "26",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Logický pohled?",
+    "answer": "Funkce systému a slovník problémové domény. Diagramy: tříd, složené struktury, objektů, balíčků, stavové automaty."
+  },
+  {
+    "id": "27",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Pohled procesů?",
+    "answer": "Výkon systému, škálovatelnost, propustnost (vlákna a procesy jako aktivní třídy). Diagramy: tříd, složené struktury, objektů."
+  },
+  {
+    "id": "28",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Pohled implementace?",
+    "answer": "Montáž systému a správa konfigurace. Diagram komponent."
+  },
+  {
+    "id": "29",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Pohled nasazení?",
+    "answer": "Topologie systému, distribuce, doručení a instalace. Diagram nasazení."
+  },
+  {
+    "id": "30",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Z čeho se skládá UML?",
+    "answer": "Ze tří stavebních bloků:\n• předměty – strukturní abstrakce (podstatná jména), chování (slovesa), balíček (seskupování), poznámky,\n• relace – propojují předměty,\n• diagramy – zajímavé pohledy na model."
+  },
+  {
+    "id": "31",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Jaké mechanismy obsahuje UML?",
+    "answer": "Čtyři obecné mechanismy: specifikace, ornamenty, podskupiny (klasifikátor/instance, rozhraní/implementace) a mechanismy rozšíření (omezení, stereotypy, označené hodnoty)."
+  },
+  {
+    "id": "32",
+    "chapter": "1. Co je to vlastně UML?",
+    "question": "Co je architektura 4+1?",
+    "answer": "Architektura je organizační struktura systému včetně jeho rozkladu na součásti; podle IEEE „nejvyšší úroveň koncepce systému v jeho vlastním prostředí“. UML je založen na pohledu 4+1:\n• logický pohled – funkce systému a slovník,\n• pohled procesů – výkon, škálovatelnost, propustnost,\n• pohled implementace – montáž systému a správa konfigurace,\n• pohled nasazení – topologie, distribuce, doručení, instalace,\n• všechny jsou sjednoceny v pohledu případů užití, který popisuje požadavky uživatele."
+  },
+  {
+    "id": "33",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Co je UP?",
+    "answer": "Proces tvorby softwaru převádí uživatelské požadavky na software a určuje, kdo dělá co a kdy. UP je vyspělý otevřený standard od autorů UML (kořeny sahají do roku 1967 – Ericsson). RUP (Rational Unified Process) je jeho komerční, úplnější a podrobnější rozšíření, s UP plně kompatibilní."
+  },
+  {
+    "id": "34",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Je možné aplikovat metodiku UP na každý projekt?",
+    "answer": "Ano, ale pro každý projekt je třeba vytvořit novou instanci UP (stejně jako u RUP), do které se zapracují např. vnitropodnikové standardy."
+  },
+  {
+    "id": "35",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Čím je charakteristická metodika tvorby softwarového vybavení (axiomy UP)?",
+    "answer": "• je řízena rizikem a případy užití (požadavky),\n• soustřeďuje se na architekturu,\n• je iterativní a přírůstková (inkrementační)."
+  },
+  {
+    "id": "36",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Co se myslí tím, že je software vytvářen v iteracích?",
+    "answer": "Každá iterace je samostatný „miniprojekt“, který dodá část vznikajícího systému. Iterace se skládají jedna na druhou, až vznikne konečný systém."
+  },
+  {
+    "id": "37",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Co může obsahovat každá iterace?",
+    "answer": "Pět pracovních postupů:\n• požadavky – co má systém umět,\n• analýza – upřesnění a strukturování požadavků,\n• návrh – převod požadavků na architekturu (jak to systém udělá),\n• implementace – skutečné vytvoření softwaru,\n• testování – ověření požadovaných funkcí."
+  },
+  {
+    "id": "38",
+    "chapter": "2. Co je to Unified Process (UP)?",
+    "question": "Z jakých fází se skládá metodika UP?",
+    "answer": "Fáze | Co se děje | Milník\nZahájení (inception) | projekt startuje | záměry životního cyklu (Life Cycle Objectives)\nRozpracování (elaboration) | vzniká architektura | architektura životního cyklu (Life Cycle Architecture)\nKonstrukce (construction) | vzniká software | počáteční funkční varianta (Initial Operational Capability)\nZavedení (transition) | nasazení u uživatelů | nasazení produktu (Product Release)"
+  },
+  {
+    "id": "39",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "V jakých fázích se vytvářejí požadavky?",
+    "answer": "Většina práce připadá na fáze Zahájení a Rozpracování."
+  },
+  {
+    "id": "40",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jaký je metamodel požadavků?",
+    "answer": "Požadavky lze zachytit dvěma způsoby: jako funkční a nefunkční požadavky, a jako aktéry a případy užití."
+  },
+  {
+    "id": "41",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jaké aktivity jsou součástí pracovního postupu tvorby požadavků?",
+    "answer": "Vyhledání aktérů a případů užití, detail případu užití, struktura modelu případů užití."
+  },
+  {
+    "id": "42",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jak lze rozšířit pracovní postup tvorby požadavků?",
+    "answer": "Aktér: tvůrce požadavků. Aktivity: vyhledání funkčních požadavků, vyhledání nefunkčních požadavků, stanovení priorit požadavků, sledování požadavků až k případům užití."
+  },
+  {
+    "id": "43",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Co je častou příčinou nezdaru softwarových projektů?",
+    "answer": "Většina projektů končí nezdarem kvůli problémům v inženýrství požadavků – požadavky jsou neúplné, nepřesné nebo špatně pochopené."
+  },
+  {
+    "id": "44",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jaké jsou základní typy požadavků?",
+    "answer": "• funkční – popisují požadovanou službu systému (např. „Bankomat bude ověřovat platnost vložené karty.“),\n• nefunkční – definují vlastnosti systému a omezení, za nichž musí pracovat (např. „Systém ověří PIN do tří sekund.“)."
+  },
+  {
+    "id": "45",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jak se správně formulují požadavky?",
+    "answer": "Jednoduchým strukturovaným jazykem s klíčovým slovem „bude“ (shall), aby je šlo zpracovat nástroji: <id> <systém> bude <funkce> ."
+  },
+  {
+    "id": "46",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jakou podobu mohou mít systémové požadavky?",
+    "answer": "Specifikace systémových požadavků obsahuje funkční i nefunkční požadavky a má podobu dokumentu nebo databáze v nástroji pro správu požadavků."
+  },
+  {
+    "id": "47",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jak lze uspořádat požadavky?",
+    "answer": "Do taxonomie – hierarchie typů požadavků, která je kategorizuje."
+  },
+  {
+    "id": "48",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jaké atributy lze přidat k požadavkům?",
+    "answer": "Metadata přidružená k požadavku, např. priorita (Nezbytný, Možný, Eventuální, Chceme mít – MoSCoW) nebo atributy RUP (Status, Význam, Snaha, Riziko, Stabilita, Cílová verze). Atributů má být jen minimální užitečný počet."
+  },
+  {
+    "id": "49",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Co jsou to univerzální kvantifikátory?",
+    "answer": "Slova jako všichni, každý, vždy, nikdy, nikdo, žádný. Naznačují hranice něčí duševní mapy světa (odstranění, zkreslení, zobecnění), proto je třeba jejich platnost ověřit. Příklad: „Každý, kdo si půjčuje knihu, musí mít průkazku.“ – a co čtenáři z jiných knihoven?"
+  },
+  {
+    "id": "3a",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Co znamená „Mapa není dobyté území“?",
+    "answer": "Přirozený jazyk nezachycuje skutečnost přesně. Obsahuje tři filtry: odstranění (odfiltrované informace), zkreslení (pozměněné informace) a zobecnění (pravidla, víra a zásady o pravdě a nepravdě)."
+  },
+  {
+    "id": "50",
+    "chapter": "3. Požadavky a jejich specifikace",
+    "question": "Jaké jsou techniky hledání požadavků?",
+    "answer": "Pohovory (konzultace), dotazníky (nenahradí osobní pohovor) a dílny požadavků."
+  },
+  {
+    "id": "51",
+    "chapter": "4. Modelování případů užití",
+    "question": "Jakého pracovního postupu jsou součástí případy užití?",
+    "answer": "Pracovního postupu Požadavky."
+  },
+  {
+    "id": "52",
+    "chapter": "4. Modelování případů užití",
+    "question": "V jakých fázích se provádějí práce na případech užití?",
+    "answer": "Hlavně ve fázích Zahájení a Rozpracování."
+  },
+  {
+    "id": "53",
+    "chapter": "4. Modelování případů užití",
+    "question": "Jaké jsou klíčové aktivity při tvorbě případu užití?",
+    "answer": "„Nalezení aktérů a případů užití“ a „Detail případu užití“."
+  },
+  {
+    "id": "54",
+    "chapter": "4. Modelování případů užití",
+    "question": "Jaké jsou etapy modelování případu užití?",
+    "answer": "Nalezení subjektu (hranice systému), nalezení aktérů, nalezení případů užití."
+  },
+  {
+    "id": "55",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co jsou to aktéři a jak se hledají?",
+    "answer": "Role přidělené vnějším entitám, které přímo komunikují se systémem. Hledáme je otázkou, kdo nebo co systém používá nebo s ním bezprostředně komunikuje. Aktérem je velmi často i čas."
+  },
+  {
+    "id": "56",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co jsou případy užití?",
+    "answer": "Funkce, které systém vykonává jménem aktérů nebo v jejich prospěch. Hledáme je úvahou, jaké funkce systém aktérům nabízí. Případ užití vždy iniciuje aktér a je vždy psán z pohledu aktéra."
+  },
+  {
+    "id": "57",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co znázorňují diagramy případů užití?",
+    "answer": "Subjekt, aktéry, případy užití a interakce (relace) mezi nimi."
+  },
+  {
+    "id": "58",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co je a k čemu slouží slovníček pojmů?",
+    "answer": "Project Glossary – definice klíčových obchodních termínů projektu, včetně synonym a homonym."
+  },
+  {
+    "id": "59",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co obsahuje specifikace případu užití?",
+    "answer": "Název, jedinečný identifikátor, krátký popis (cíl), aktéry (hlavní – iniciují; vedlejší – interagují po spuštění), vstupní podmínky, hlavní scénář (časově uspořádané kroky), výstupní podmínky a alternativní scénáře."
+  },
+  {
+    "id": "60",
+    "chapter": "4. Modelování případů užití",
+    "question": "Jak lze omezit počet případů užití?",
+    "answer": "Povolit omezené větvení scénářů: v určitém kroku hlavního scénáře použít KDYŽ (If); větvení, které může nastat kdykoli, zachytit v oddílu Alternativní scénář."
+  },
+  {
+    "id": "4a",
+    "chapter": "4. Modelování případů užití",
+    "question": "Jak se ve scénáři zapisuje opakování?",
+    "answer": "Příkazy For (výraz iterace) a While (podmínka)."
+  },
+  {
+    "id": "61",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co je to komplexní případ užití?",
+    "answer": "Případ užití s jedním hlavním scénářem (předpokládá, že nic nepředvídaného nenastane) a s jedním nebo více vedlejšími (alternativními) scénáři pro výjimky, rozvětvení a přerušení."
+  },
+  {
+    "id": "62",
+    "chapter": "4. Modelování případů užití",
+    "question": "K čemu slouží vedlejší scénáře?",
+    "answer": "Zachycují alternativní cesty. Najdeme je zkoumáním hlavního scénáře, kde hledáme alternativy, chyby a přerušení."
+  },
+  {
+    "id": "63",
+    "chapter": "4. Modelování případů užití",
+    "question": "Kdy se případy užití rozkládají?",
+    "answer": "Na jednotlivé scénáře jen tehdy, když to model obohatí."
+  },
+  {
+    "id": "64",
+    "chapter": "4. Modelování případů užití",
+    "question": "Co je matice sledovatelnosti požadavků?",
+    "answer": "Tabulka, která propojuje požadavky z modelu požadavků s případy užití. Ověříme jí, že jsou namodelované všechny požadavky."
+  },
+  {
+    "id": "65",
+    "chapter": "4. Modelování případů užití",
+    "question": "Kdy je vhodné modelování případů užití?",
+    "answer": "Vhodné: převládají funkční požadavky, je mnoho aktérů, je mnoho rozhraní k jiným systémům. Nevhodné: převládají nefunkční požadavky, je málo aktérů a málo rozhraní."
+  },
+  {
+    "id": "66",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Co umožňuje zobecnění aktérů?",
+    "answer": "Vyčlenit chování společné dvěma a více aktérům do rodičovského aktéra. Rodič je obecnější (obvykle abstraktní role), potomci jsou konkrétní. Potomka lze dosadit všude, kde se očekává rodič (zásada zaměnitelnosti). Zobecnění aktérů může zjednodušit model."
+  },
+  {
+    "id": "67",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Co umožňuje vyčlenit společné funkce případů užití?",
+    "answer": "Zobecnění případů užití – společné funkce se vyčlení do rodičovského případu užití. Potomci dědí aktéry, relace, vstupní a výstupní podmínky, hlavní i vedlejší scénáře; mohou přidávat nové a překrývat zděděné (kromě relací a míst rozšíření). Konvence značení:\nPrvek v potomkovi | Zápis\nzděděný beze změny | 3. (3.)\nzděděný a přečíslovaný | 6.2 (6.1)\nzděděný a překrytý | 1. (01.)\nzděděný, překrytý a přečíslovaný | 5.2 (05.1)\npřidaný | 6.3\nRodičovské případy užití bývají abstraktní."
+  },
+  {
+    "id": "68",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Co umožňuje relace «include»?",
+    "answer": "• Kroky opakující se ve více případech užití se vyčlení do samostatného případu užití, který se zahrne do bázového: include (název případu užití).\n• Zahrnující případ užití je klientský, zahrnovaný je dodavatelský. Klient není úplný bez všech dodavatelů.\n• Dodavatel může být úplný (běžný případ užití, lze vytvořit instanci) nebo neúplný (jen fragment chování, instanci vytvořit nelze)."
+  },
+  {
+    "id": "69",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Co umožňuje relace «extend»?",
+    "answer": "• Přidává do existujícího (bázového) případu užití nové chování.\n• Bázový případ užití má místa rozšíření (extension points) mezi očíslovanými kroky; rozšiřující případ užití do nich vkládá vkládané segmenty.\n• Bázový případ užití je úplný i bez nich a nic o nich neví. Rozšiřující bývá neúplný.\n• Vstupní podmínky rozšiřujícího případu musí být splněny, jinak se nespustí. Může mít více segmentů. Rozšíří-li jedno místo více případů, pořadí je nepředvídatelné.\n• Podmíněné rozšíření má v relaci booleovskou podmínku."
+  },
+  {
+    "id": "70",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Jak používáme pokročilé funkce při modelování případů užití?",
+    "answer": "• zobecnění aktérů – jen pokud zjednoduší model,\n• zobecnění případů užití – spíše nepoužívat, jen s abstraktními předky,\n• «include» – jen pokud zjednoduší model, pozor na nadměrné užití,\n• «extend» – spíše nepoužívat; jinak zajistit, aby sémantice rozuměli všichni."
+  },
+  {
+    "id": "71",
+    "chapter": "5. Pokročilé modelování případů užití",
+    "question": "Jaké znáte rady pro psaní případů užití?",
+    "answer": "Buďte struční a jednoduší, soustřeďte se na „co“, ne na „jak“, a vyhýbejte se funkční dekompozici."
+  },
+  {
+    "id": "6a",
+    "chapter": "6. Analýza",
+    "question": "Co je analýza a kdy probíhá?",
+    "answer": "Tvorba modelů, které zachycují podstatné požadavky a rysy systému; analytické modelování je strategické. Většina práce připadá na konec Zahájení a na Rozpracování, kde se překrývá s požadavky – to pomáhá odhalit chybějící nebo zkreslené požadavky."
+  },
+  {
+    "id": "6b",
+    "chapter": "6. Analýza",
+    "question": "Jaké vlastnosti má analytický model?",
+    "answer": "Je vždy v jazyce daného odvětví, zachycuje problém z určité perspektivy, obsahuje artefakty modelující problémovou doménu, vypráví příběh o systému a je užitečný pro co nejvíce zúčastněných."
+  },
+  {
+    "id": "72",
+    "chapter": "6. Analýza",
+    "question": "Jaké jsou artefakty analýzy?",
+    "answer": "• analytické třídy – klíčové pojmy obchodní domény,\n• realizace případů užití – ukazují, jak instance analytických tříd spolupracují, aby realizovaly chování popsané případem užití."
+  },
+  {
+    "id": "73",
+    "chapter": "6. Analýza",
+    "question": "Jaké aktivity zahrnuje analýza podle metodiky UP?",
+    "answer": "Architektonická analýza, analýza případu užití, analýza třídy, analýza balíčku."
+  },
+  {
+    "id": "74",
+    "chapter": "6. Analýza",
+    "question": "Jaká jsou doporučení pro vytváření analytického modelu?",
+    "answer": "• středně velký systém má asi 50–100 analytických tříd,\n• jen třídy modelující slovníček pojmů problémové domény,\n• žádná implementační rozhodnutí,\n• zaměřit se na třídy a asociace, minimalizovat vazby,\n• dědičnost jen tam, kde je přirozená hierarchie abstrakcí,\n• model co nejjednodušší."
+  },
+  {
+    "id": "75",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co jsou to objekty?",
+    "answer": "Soudržné jednotky, v nichž se snoubí data s funkčností."
+  },
+  {
+    "id": "7a",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co je zapouzdření?",
+    "answer": "Ukrytí dat uvnitř objektu; s daty lze pracovat jen přes funkce, které objekt poskytuje."
+  },
+  {
+    "id": "76",
+    "chapter": "7. Třídy a objekty",
+    "question": "Jaký je rozdíl mezi operacemi a metodami?",
+    "answer": "Operace jsou abstraktní specifikace funkcí objektu vytvořené během analýzy. Metody jsou konkrétní specifikace (implementace) funkcí vytvořené v návrhu."
+  },
+  {
+    "id": "77",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co je instance třídy?",
+    "answer": "Objekt. Každý objekt je instancí přesně jedné třídy; třída definuje vlastnosti sdílené všemi svými objekty."
+  },
+  {
+    "id": "78",
+    "chapter": "7. Třídy a objekty",
+    "question": "Jaké jsou vlastnosti objektů?",
+    "answer": "• identita – jedinečná identifikace existence objektu (jedinečný odkaz),\n• stav – smysluplná množina hodnot atributů v určitém čase (zůstatek < 0 → přečerpaný, > 0 → solventní); přechod stavů je posun z jednoho stavu do druhého,\n• chování – služby poskytované jiným objektům (v analýze operace, v návrhu metody); volání může způsobit přechod stavu."
+  },
+  {
+    "id": "79",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co je vzájemná interakce jednotlivých objektů?",
+    "answer": "Interakce objektů generuje chování celého systému. Objekty si posílají zprávy; po přijetí zprávy se zavolá odpovídající metoda, která může změnit stav."
+  },
+  {
+    "id": "80",
+    "chapter": "7. Třídy a objekty",
+    "question": "Jaká je notace objektů v jazyce UML?",
+    "answer": "• dva oddíly; horní: název objektu a nepovinně třídy oddělené dvojtečkou, celé podtržené (např. jirkuvUcet:Ucet),\n• velbloudí písmo; název objektu začíná malým písmenem, název třídy velkým; bez speciálních znaků,\n• spodní oddíl: atributy a hodnoty přes rovnítko (cislo = “1234”), typy se obvykle vynechávají, názvy malým písmenem."
+  },
+  {
+    "id": "81",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co definuje třída určité množiny objektů?",
+    "answer": "Charakteristické vlastnosti: atributy, operace, metody, relace a chování. Objekty jedné třídy mají stejné atributy s různými hodnotami, proto se mohou chovat různě. Instanční relaci lze vyjádřit závislostí «instantiate». Tvorba instance = použití třídy jako šablony pro nový objekt."
+  },
+  {
+    "id": "7b",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co jsou konstruktory a destruktory?",
+    "answer": "Konstruktor je speciální metoda, která vytvoří a inicializuje objekt. Destruktor se volá při odstranění objektu z paměti a uklízí prostředky. Oba mají platnost třídy."
+  },
+  {
+    "id": "82",
+    "chapter": "7. Třídy a objekty",
+    "question": "Jaká je notace tříd v jazyce UML?",
+    "answer": "• oddíl názvu: název velbloudím písmem s velkým počátečním písmenem, bez zkratek; případně stereotyp a označené hodnoty,\n• oddíl atributů: viditelnost, název (povinný, malým písmenem), násobnost ([10], [0..1]), typ, počáteční hodnota, stereotypy, označené hodnoty,\n• oddíl operací: viditelnost, název (povinný), seznam argumentů (název, typ, implicitní hodnota, směr in/out/inout/return), návratový typ, stereotyp, označené hodnoty,\n• viditelnost: + veřejná, − soukromá, # chráněná, ~ balíčková; prvky s platností třídy se podtrhují."
+  },
+  {
+    "id": "7c",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co je signatura operace?",
+    "answer": "Název, seznam typů argumentů a návratový typ. Každá operace třídy musí mít jedinečnou signaturu. Operace bez vedlejších efektů mají vlastnost isQuery = true."
+  },
+  {
+    "id": "83",
+    "chapter": "7. Třídy a objekty",
+    "question": "Co je rozsahem platnosti instance a třídy?",
+    "answer": "• atributy a operace instance patří konkrétním objektům; operace instance smí používat jiné atributy a operace instance i všechny atributy a operace třídy,\n• atributy a operace třídy patří celé třídě; operace třídy smí používat pouze atributy a operace třídy."
+  },
+  {
+    "id": "84",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Co vyjadřují analytické třídy?",
+    "answer": "Přesně definované zobecnění (abstrakci) entity problémové domény – domény, z níž vzešel požadavek na systém. Mají jednoznačně odpovídat pojmu z reálného světa; obchodní pojmy je třeba si ujasnit."
+  },
+  {
+    "id": "85",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Co je výstupem aktivity analýza případu užití?",
+    "answer": "Analytické třídy a realizace případů užití."
+  },
+  {
+    "id": "86",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Co obsahuje analytický model?",
+    "answer": "Pouze analytické třídy, žádné třídy vzniklé z návrhových úvah."
+  },
+  {
+    "id": "87",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Co obsahují analytické třídy?",
+    "answer": "Množinu hlavních kandidátních atributů a množinu hlavních operací."
+  },
+  {
+    "id": "88",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Jak se pozná dobrá analytická třída?",
+    "answer": "• název vyjadřuje její účel,\n• je to výlučná abstrakce jednoho prvku problémové domény, jasně mapovaná na doménu,\n• má malou, jasně definovanou množinu odpovědností (3–5); odpovědnost je závazek třídy vůči klientům, soudržná množina operací,\n• je vysoce soudržná,\n• má málo vazeb na jiné třídy."
+  },
+  {
+    "id": "89",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Jak se pozná špatná analytická třída?",
+    "answer": "• funktoid – třída s jedinou operací,\n• všemohoucí třída („děvečka pro všechno“) – často má v názvu „systém“ nebo „řadič“ (controller),\n• široce rozvětvený strom dědičnosti,\n• je málo soudržná,\n• má úzké vazby na mnoho dalších tříd."
+  },
+  {
+    "id": "90",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Popište metodu „Analýza podstatnými jmény a slovesy“.",
+    "answer": "Podstatná jména a jejich spojení jsou kandidáti na třídy a atributy, slovesa a slovesné fráze kandidáti na odpovědnosti a operace. Postup: shromáždit informace, pak je analyzovat."
+  },
+  {
+    "id": "91",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Popište metodu „CRC“.",
+    "answer": "Class, Responsibilities, Collaborators – spontánní týmová diskuse nad lístečky. Každý lísteček má tři oddíly: třída, odpovědnosti, spolupracovníci. Postup: tým pojmenuje „předměty“ domény a napíše je na lístečky, doplní jejich odpovědnosti a pak spojí spolupracující třídy (nebo je zapíše do oddílu spolupracovníků)."
+  },
+  {
+    "id": "92",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Popište metodu „Stereotypy RUP“.",
+    "answer": "• «boundary» – prostředník mezi systémem a jeho prostředím,\n• «control» – zapouzdřuje chování příznačné pro daný případ užití,\n• «entity» – modeluje perzistentní informace o něčem."
+  },
+  {
+    "id": "93",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Jaké zdroje můžeme použít při hledání analytických tříd?",
+    "answer": "Fyzické objekty, kancelářské pomůcky (papíry, formuláře), rozhraní k vnějšímu světu, koncepční entity a vzory archetypů."
+  },
+  {
+    "id": "8a",
+    "chapter": "8. Hledáme analytické třídy",
+    "question": "Jak se vytvoří první verze analytického modelu?",
+    "answer": "Porovnají se výsledky analýzy podstatných jmen a sloves, metody CRC a úvah o dalších zdrojích; vyřeší se synonyma a homonyma; rozdíly mezi technikami ukazují nejistotu. Výsledky se spojí do první verze modelu."
+  },
+  {
+    "id": "94",
+    "chapter": "9. Relace",
+    "question": "Co je to relace?",
+    "answer": "Sémantická vazba mezi předměty a abstrakcemi."
+  },
+  {
+    "id": "95",
+    "chapter": "9. Relace",
+    "question": "Co je to spojení?",
+    "answer": "Vazba mezi objekty – vzniká, když jeden objekt obsahuje odkaz na jiný. Objekty spolupracují tak, že si přes spojení posílají zprávy; po přijetí zprávy objekt vykoná metodu."
+  },
+  {
+    "id": "96",
+    "chapter": "9. Relace",
+    "question": "Co ukazují objektové diagramy?",
+    "answer": "Objekty a jejich spojení v určitém okamžiku – snímek běžícího systému. Objekty v nich mohou hrát role, které určují sémantiku jejich úlohy ve spolupráci. N-ární spojení propojuje více než dva objekty (kosodélník), používá se zřídka."
+  },
+  {
+    "id": "97",
+    "chapter": "9. Relace",
+    "question": "Co je to asociace a jaká je její syntaxe v UML?",
+    "answer": "Sémantická vazba mezi třídami. Je-li mezi objekty spojení, musí být mezi jejich třídami asociace; spojení je instancí asociace. Nepovinné ozdoby:\n• název – sloveso nebo slovesná fráze, malým písmenem, s malou černou šipkou určující směr čtení,\n• názvy rolí – podstatná jména, malým písmenem (používá se název asociace nebo role, ne oba),\n• průchodnost – šipka na konci; bez šipky obousměrná; proti směru lze, ale je to dražší,\n• násobnost – interval objektů v daném okamžiku (0..1, 1..*, 3..5); výchozí neexistuje, neuvedená = neurčitá."
+  },
+  {
+    "id": "98",
+    "chapter": "9. Relace",
+    "question": "Co je to, když objekty jsou uspořádány do hierarchie nebo do sítě?",
+    "answer": "Hierarchie: objekt má nejvýše jednoho rodiče (stromová struktura, např. adresáře), modeluje se kompozicí nebo reflexivní asociací s násobností 0..1 na straně rodiče. Síť: objekt může mít více sousedů/rodičů, násobnost * na obou koncích."
+  },
+  {
+    "id": "99",
+    "chapter": "9. Relace",
+    "question": "Co mají společného atributy a asociace?",
+    "answer": "Asociace je totéž, jako by třída měla pseudoatribut s odkazem na objekt jiné třídy, proto je lze často zaměňovat. Asociace použijte pro důležitou třídu na druhém konci, atributy pro nedůležité (knihovní) třídy jako String nebo Date."
+  },
+  {
+    "id": "9a",
+    "chapter": "9. Relace",
+    "question": "Co je asociační třída?",
+    "answer": "Asociace, která je zároveň třídou – může mít atributy, operace a relace. Lze ji použít, když je mezi dvěma objekty v daném okamžiku přesně jedno spojení; jinak se nahradí normální třídou."
+  },
+  {
+    "id": "9b",
+    "chapter": "9. Relace",
+    "question": "Co je asociace s kvalifikátorem?",
+    "answer": "Kvalifikátor vybírá jedinečný objekt z cílové množiny, musí tedy být jedinečným klíčem. Zkracuje násobnost M:N na N:1 a upozorňuje na jedinečné identifikátory."
+  },
+  {
+    "id": "100",
+    "chapter": "9. Relace",
+    "question": "Co je závislost?",
+    "answer": "Relace, kdy změna dodavatele ovlivní klienta. Kreslí se tečkovanou šipkou od klienta k dodavateli.\nSkupina | Stereotyp | Význam\nužití | «use» | klient používá dodavatele (argument, návratová hodnota, implementace)\n«call» | klientská operace volá dodavatelskou\n«parameter» | dodavatel je argumentem nebo návratovou hodnotou\n«send» | klient posílá dodavatele (signál)\n«instantiate» | klient je instancí dodavatele\nabstrakce | «trace» | klient je historickým vývojem dodavatele\n«substitute» | klient může dodavatele za běhu nahradit\n«refine» | klient je další verzí dodavatele\n«derive» | klient lze odvodit od dodavatele (také lomítko: /zůstatek)\noprávnění | «access» | balíček používá veřejný obsah jiného, jmenné prostory oddělené\n«import» | totéž, jmenné prostory se sloučí\n«friend» («permit») | řízené narušení zapouzdření, raději se vyhnout"
+  },
+  {
+    "id": "101",
+    "chapter": "9. Relace",
+    "question": "Co je reflexivní asociace?",
+    "answer": "Asociace třídy sama se sebou – objekt třídy je spojen s jinými objekty téže třídy (např. adresář obsahuje podadresáře)."
+  },
+  {
+    "id": "102",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co je to zobecnění?",
+    "answer": "Relace mezi obecnějším a konkrétnějším předmětem; konkrétnější jsou s obecnějšími důsledně konzistentní. Zákon nahraditelnosti: obecnější předmět lze vždy nahradit konkrétnějším. Týká se všech klasifikátorů. Hierarchii lze tvořit zobecňováním nebo upřesňováním; předměty na stejné úrovni mají být na stejném stupni abstrakce."
+  },
+  {
+    "id": "103",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "K čemu dochází v relaci zobecnění mezi třídami?",
+    "answer": "K dědění tříd."
+  },
+  {
+    "id": "104",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co dědí potomek od svého předka?",
+    "answer": "Atributy, operace, relace a omezení."
+  },
+  {
+    "id": "105",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co mohou potomci?",
+    "answer": "Přidávat novou charakteristiku a překrývat zděděné operace – definují operaci se stejnou signaturou (název, typy argumentů v pořadí, návratový typ)."
+  },
+  {
+    "id": "106",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Z jaké myšlenky vychází abstraktní operace?",
+    "answer": "Abstraktní operace nemá implementaci – slouží jako držitel místa. Všechny konkrétní podtřídy ji musí implementovat."
+  },
+  {
+    "id": "107",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co obsahuje abstraktní třída?",
+    "answer": "Alespoň jednu abstraktní operaci. Nelze z ní vytvářet instance. Definuje dohodu – množinu operací, které musí podtřídy implementovat."
+  },
+  {
+    "id": "108",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co znamená polymorfismus?",
+    "answer": "Mnohotvárnost. Systém pracuje s abstraktní třídou, za kterou se za běhu dosadí konkrétní potomci – je flexibilní a snadno rozšiřitelný (stačí přidat podtřídu). Polymorfní operace mají více implementací, takže instance různých tříd reagují na stejnou zprávu různě."
+  },
+  {
+    "id": "10a",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co je zobecňující množina a jaká má omezení?",
+    "answer": "Množina podtříd uspořádaných podle určitého pravidla. Omezení: {úplná}/{neúplná} – obsahuje všechny/ne všechny možné členy; {nesouvislá}/{přesahující} – objekt může být instancí jen jednoho/více členů. Výchozí je {neúplná, nesouvislá}."
+  },
+  {
+    "id": "10b",
+    "chapter": "10. Dědičnost a polymorfismus",
+    "question": "Co je odvozená metatřída (powertype)?",
+    "answer": "Třída, jejíž instance jsou třídami a zároveň potomky jiné třídy; stereotyp «powertype». Použití: podtřídy se rozdělí do zobecňujících množin a powertype určí jejich typy."
+  },
+  {
+    "id": "109",
+    "chapter": "11. Analytické balíčky",
+    "question": "Jakým mechanismem je balíček?",
+    "answer": "Mechanismus UML pro seskupování předmětů. Balíčky:\n• seskupují sémanticky příbuzné prvky,\n• vytvářejí sémantické hranice v modelu,\n• poskytují jednotky pro správu konfigurace a (v návrhu) pro souběžnou práci,\n• poskytují zapouzdřené jmenné prostory – názvy v nich musí být jedinečné."
+  },
+  {
+    "id": "110",
+    "chapter": "11. Analytické balíčky",
+    "question": "V kolika balíčcích může být jeden prvek?",
+    "answer": "Každý prvek je vlastněn právě jedním balíčkem. Balíčky tvoří hierarchii; kořen lze označit «topLevel» a prvky modelu v něm implicitně leží."
+  },
+  {
+    "id": "111",
+    "chapter": "11. Analytické balíčky",
+    "question": "Co mohou obsahovat analytické balíčky?",
+    "answer": "Případy užití, analytické třídy a realizace případů užití."
+  },
+  {
+    "id": "112",
+    "chapter": "11. Analytické balíčky",
+    "question": "K čemu slouží viditelnosti prvků v balíčku?",
+    "answer": "K řízení provázanosti balíčků. Dvě úrovně: veřejná (+) – prvek je dostupný jiným balíčkům, soukromá (−) – prvek je zcela skrytý."
+  },
+  {
+    "id": "113",
+    "chapter": "11. Analytické balíčky",
+    "question": "Znáte nějaké stereotypy u balíčků?",
+    "answer": "«framework» – balíček obsahující vzory; «modelLibrary» – balíček s prvky určenými pro užití jinými balíčky; «topLevel» – kořenový balíček."
+  },
+  {
+    "id": "114",
+    "chapter": "11. Analytické balíčky",
+    "question": "Co mají společného balíčky a jmenné prostory?",
+    "answer": "Balíček definuje zapouzdřený jmenný prostor. Prvek z jiného balíčku se adresuje úplným názvem, např. Knihovna::Uživatelé::Knihovník."
+  },
+  {
+    "id": "115",
+    "chapter": "11. Analytické balíčky",
+    "question": "Lze balíčky vnořovat?",
+    "answer": "Ano. Vnitřní balíček vidí všechny veřejné členy vnějšího. Vnější nevidí členy vnitřního, pokud na něm není explicitně závislý («access», «import») – tak lze ukrýt implementační detaily."
+  },
+  {
+    "id": "116",
+    "chapter": "11. Analytické balíčky",
+    "question": "Jaké relace mohou být mezi balíčky?",
+    "answer": "• «use» – klient používá veřejné prvky dodavatele,\n• «import» – totéž a jmenné prostory se sloučí; je přechodná,\n• «access» – totéž, jmenné prostory zůstávají oddělené; není přechodná,\n• «trace» – klient je dalším vývojovým stupněm dodavatele (obvykle u modelů),\n• «merge» – veřejné prvky dodavatele se sloučí s klientem; jen v metamodelování.\nPřechodnost: má-li A relaci s B a B s C, má A relaci s C."
+  },
+  {
+    "id": "117",
+    "chapter": "11. Analytické balíčky",
+    "question": "Lze zobecňovat balíčky?",
+    "answer": "Ano, podobně jako třídy: odvozené balíčky dědí prvky předka, přidávají nové a mohou překrývat zděděné."
+  },
+  {
+    "id": "118",
+    "chapter": "11. Analytické balíčky",
+    "question": "Co je to architektonická analýza?",
+    "answer": "Rozdělí soudržné množiny analytických tříd do analytických balíčků a rozvrství je podle sémantiky. Minimalizuje vazby: méně závislostí mezi balíčky, méně veřejných a chráněných prvků, více soukromých."
+  },
+  {
+    "id": "119",
+    "chapter": "11. Analytické balíčky",
+    "question": "Jak lze hledat analytické balíčky?",
+    "answer": "• průzkum analytických tříd – soudržné skupiny úzce souvisejících tříd, hierarchie dědičnosti; čtyři úrovně vazeb: dědičnost, kompozice, agregace, závislost,\n• průzkum případů užití – skupiny případů užití k jednomu obchodnímu procesu nebo aktérovi (pozor, balíčky často procházejí více případy užití),\n• postupné upřesňování – přesouvání tříd, přidávání a rušení balíčků, odstranění cyklických závislostí (sloučením balíčků nebo vyčleněním prvků do nového)."
+  },
+  {
+    "id": "120",
+    "chapter": "12. Realizace případů užití",
+    "question": "V čem spočívá aktivita metodiky UP „Analýza případu užití“?",
+    "answer": "V tvorbě realizací případů užití; je součástí dynamického pohledu na systém."
+  },
+  {
+    "id": "121",
+    "chapter": "12. Realizace případů užití",
+    "question": "V čem spočívá realizace případu užití?",
+    "answer": "Ukazuje, jak instance analytických tříd spolupracují, aby zajistily funkční požadavky specifikované v případu užití."
+  },
+  {
+    "id": "122",
+    "chapter": "12. Realizace případů užití",
+    "question": "Kolik případů užití zachycuje jedna realizace?",
+    "answer": "Právě jeden."
+  },
+  {
+    "id": "123",
+    "chapter": "12. Realizace případů užití",
+    "question": "Z čeho se skládá realizace případu užití?",
+    "answer": "Z diagramů analytických tříd, diagramů interakcí, speciálních požadavků odhalených během realizace a upřesnění případu užití."
+  },
+  {
+    "id": "124",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co by měly poskytovat diagramy analytických tříd?",
+    "answer": "Měly by „vyprávět příběh“ o jednom nebo více případech užití."
+  },
+  {
+    "id": "125",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co jsou to interakce?",
+    "answer": "Jednotky chování kontextového klasifikátoru; mohou používat jeho libovolné funkce. V realizaci případu užití je kontextovým klasifikátorem případ užití. Obecné diagramy interakcí ukazují role, konkrétní ukazují konkrétní instance."
+  },
+  {
+    "id": "126",
+    "chapter": "12. Realizace případů užití",
+    "question": "Může realizace případů užití změnit případy užití?",
+    "answer": "Ano – při realizaci se často ukáže, že je třeba případ užití upřesnit."
+  },
+  {
+    "id": "127",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co zastupuje „čára života“?",
+    "answer": "Účastníka interakce – způsob, jímž se instance klasifikátoru podílí na interakci. Může mít název, typ a selektor; u skutečných instancí se podtrhují."
+  },
+  {
+    "id": "128",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co představuje zpráva mezi čárami života?",
+    "answer": "Určitý druh komunikace mezi dvěma čárami života (volání operace, signál, vytvoření nebo zrušení instance)."
+  },
+  {
+    "id": "129",
+    "chapter": "12. Realizace případů užití",
+    "question": "Jaké chování mají synchronní, asynchronní a návratové zprávy?",
+    "answer": "Zpráva | Znázornění\nsynchronní | plná čára, zavřený (vyplněný) hrot; odesílatel čeká na návrat\nasynchronní | plná čára, otevřený hrot; odesílatel nečeká\nnávrat | čerchovaná čára, otevřený hrot\nvytvářecí | plná čára, otevřený hrot, «create»\nmazací | plná čára, otevřený hrot, «destroy»\no nalezení | otevřený hrot, čára začíná vyplněnou kružnicí\no ztrátě | otevřený hrot, čára končí vyplněnou kružnicí"
+  },
+  {
+    "id": "130",
+    "chapter": "12. Realizace případů užití",
+    "question": "Jaké jsou diagramy interakce?",
+    "answer": "Sekvenční (časová posloupnost zpráv), komunikační (strukturální vztahy objektů), stručný diagram interakcí (vztahy mezi interakcemi), diagram časování (časové aspekty)."
+  },
+  {
+    "id": "131",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co znázorňují sekvenční diagramy?",
+    "answer": "Čas běží shora dolů, čáry života zleva doprava (řadí se tak, aby se čáry co nejméně křížily). Čáry života mají čerchovaný svislý ohon, aktivace ukazuje, kdy je aktivní. Vysvětlující skripty vlevo; stavové invarianty a omezení ve složených závorkách na čáře života nebo u ní."
+  },
+  {
+    "id": "132",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co jsou fragmenty a operátory v sekvenčních diagramech?",
+    "answer": "Kombinovaný fragment je oblast s odlišným chováním: operátor (jak se operand provede), kontrolní podmínka (zda se provede), operand (chování).\nOperátor | Význam\nopt | jeden operand, provede se při splnění podmínky (if… then)\nalt | provede se operand, jehož podmínka platí\nloop | cyklus: loop min, max [podmínka]; loop/loop* nekonečný; loop[for each …]\nbreak | operand se provede a cyklus se přeruší\nref | odkaz na jinou interakci\npar | operandy souběžně\ncritical | operand je nedělitelný\nseq | slabé řazení (souběžně, ale v pořadí na téže čáře života)\nstrict | přísně za sebou\nneg | neplatné interakce\nignore / consider | zprávy úmyslně vynechané / zahrnuté\nassert | jediné platné chování v daném bodě"
+  },
+  {
+    "id": "133",
+    "chapter": "12. Realizace případů užití",
+    "question": "Co znázorňují komunikační diagramy?",
+    "answer": "Strukturální aspekty interakce: čáry života spojené linkami, zprávy s hierarchickými pořadovými čísly (1, 1.1, 1.2). Iterace: * před zprávou (souběžně *//), nepovinně s iterační klauzulí. Větvení: kontrolní podmínka před zprávou; složité větvení raději v sekvenčním diagramu."
+  },
+  {
+    "id": "13a",
+    "chapter": "13. Pokročilé realizace případů užití",
+    "question": "Co jsou výskyty interakcí?",
+    "answer": "Odkazy na jinou interakci (ref); její tok se vloží do aktuální interakce. Mohou mít argumenty."
+  },
+  {
+    "id": "13b",
+    "chapter": "13. Pokročilé realizace případů užití",
+    "question": "Co jsou brány?",
+    "answer": "Vstupy a výstupy interakce – místo na rámci diagramu, které spojuje zprávu zvenku se zprávou se stejnou signaturou uvnitř. Znáte-li zdroj a cíl všech zpráv, použijte argumenty, jinak brány."
+  },
+  {
+    "id": "13c",
+    "chapter": "13. Pokročilé realizace případů užití",
+    "question": "Co jsou body pokračování?",
+    "answer": "Ukončují fragment interakce, na který může navázat jiný. Jako první položka fragmentu značí, že fragment pokračuje jiným; jako poslední, že na něj lze navázat."
+  },
+  {
+    "id": "134",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Co jsou diagramy aktivit?",
+    "answer": "Objektově orientované vývojové diagramy pro modelování libovolných procesů; proces se modeluje jako aktivita ze sítě uzlů spojených hranami. Dobrý diagram popisuje jeden aspekt chování. V UML 2 mají sémantiku Petriho sítí (v UML 1 byly zvláštním případem stavových automatů)."
+  },
+  {
+    "id": "135",
+    "chapter": "14. Diagramy aktivit",
+    "question": "K jakému prvku lze připojit diagram aktivit?",
+    "answer": "K libovolnému prvku modelu; obvykle k případům užití, třídám, rozhraním, komponentám, spolupracím a operacím. Lze jím modelovat i obchodní procesy."
+  },
+  {
+    "id": "136",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Jakými způsoby se používají diagramy aktivit v analýze?",
+    "answer": "• v analýze: grafické scénáře případů užití (srozumitelné pro zúčastněné) a cesty mezi případy užití (stručný diagram interakcí),\n• v návrhu: podrobnosti operací a algoritmů,\n• při modelování organizace: obchodní procesy."
+  },
+  {
+    "id": "137",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Z čeho se skládají aktivity?",
+    "answer": "Ze sítě uzlů (akční, řídicí, objektové) spojených hranami (řídicí, objektové), po kterých putují tokeny."
+  },
+  {
+    "id": "138",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Co jsou uzly, hrany a tokeny?",
+    "answer": "• uzly: akční – nedělitelné jednotky práce; řídicí – řídí tok; objektové – zastupují objekty,\n• hrany: řídicí – tok řízení; objektové – tok objektů,\n• tokeny zastupují tok řízení, objekt nebo data; postupují podle výstupních podmínek zdroje, kontrolních podmínek hrany a vstupních podmínek cíle."
+  },
+  {
+    "id": "139",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Vyjmenujte akční uzly.",
+    "answer": "Akční uzel se spustí, má-li tokeny na všech vstupech a platí-li vstupní podmínky; po dokončení nabídne tokeny na všech výstupech (implicitní rozvětvení). Druhy:\n• akční uzly volání – volají aktivitu (symbol „hrábě“), chování nebo operaci,\n• Odeslat signál,\n• Přijmout událost,\n• Přijmout časovou událost – spustí ji událost v čase (konec roku), okamžik (11. 3. 1960) nebo trvání (10 s)."
+  },
+  {
+    "id": "140",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Vyjmenujte řídicí uzly.",
+    "answer": "Uzel | Funkce\npočáteční | začátek toku při spuštění aktivity\nkoncový uzel aktivity | ukončí celou aktivitu\nkoncový uzel toku | ukončí jen jednu cestu\nrozhodovací | token jde hranou s platnou podmínkou; lze «decisionInput»\nslučovací | zkopíruje vstupní tokeny na jednu výstupní hranu\nrozvětvení (fork) | rozdělí tok na souběžné toky\nspojení (join) | synchronizuje souběžné toky; lze {specifikace spojení}"
+  },
+  {
+    "id": "14a",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Co jsou oddíly aktivit?",
+    "answer": "Obecný způsob seskupení souvisejících akcí („plavecké dráhy“); tvoří hierarchii podle rozměru."
+  },
+  {
+    "id": "141",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Co zastupují objektové uzly?",
+    "answer": "Instance klasifikátoru použité v aktivitě; hrany do nich a z nich jsou toky objektů. Chovají se jako vyrovnávací paměť: {horníHranice = n}, řazení FIFO (výchozí) nebo LIFO, lze «selection». Výstupní hrany soutěží o každý token. Mohou zastupovat objekt v určitém stavu. Parametry aktivit jsou objektové uzly na rámečku aktivity (vstupní a výstupní)."
+  },
+  {
+    "id": "142",
+    "chapter": "14. Diagramy aktivit",
+    "question": "Co jsou sponky?",
+    "answer": "Objektové uzly zastupující jeden vstup nebo jeden výstup akce či aktivity (malý čtvereček na okraji akce)."
+  },
+  {
+    "id": "143",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou spojky?",
+    "answer": "Konektory, které přeruší dlouhou nebo složitou hranu: vstupní a výstupní spojka se stejným označením. Zjednoduší diagram, ale ztíží sledování toku."
+  },
+  {
+    "id": "144",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Jak se ošetřují výjimky?",
+    "answer": "• sponky výjimek – odesílají z akce objekty výjimek; kreslí se s trojúhelníkem,\n• chráněné uzly – při vzniku výjimky správného typu přeruší běh a předají řízení uzlu s chybovou rutinou,\n• přerušitelné oblasti – viz 15a."
+  },
+  {
+    "id": "15a",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou přerušitelné oblasti aktivit?",
+    "answer": "Oblasti, které se ukončí, když token projde přerušující hranou; zastaví se všechny toky v oblasti. Přerušující hrana je klikatá šipka (blesk) nebo šipka se symbolem klikatiny."
+  },
+  {
+    "id": "145",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co zastupují přídavné uzly?",
+    "answer": "Kolekce objektů vstupující do přídavné (expanzní) oblasti nebo z ní vystupující; oblast se provede jednou pro každý vstupní prvek. Typ vstupní a výstupní kolekce i objektů v nich musí být stejný. Režimy: iterativní (postupně), paralelní (současně), proudový (každý prvek hned po přijetí); výchozí režim neexistuje."
+  },
+  {
+    "id": "146",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou signály a jak se znázorňují?",
+    "answer": "Signál předává informace mezi objekty asynchronně; jeho třída má stereotyp «signal» a informace nese v atributech.\n• Odeslat signál – spustí se tokeny na všech vstupech, sestaví a odešle signál, pak nabídne řídicí tokeny,\n• Přijmout událost – spustí ji token, nebo (bez vstupní hrany) sama se začátkem aktivity; čeká na událost daného typu a přijímá je, dokud aktivita neskončí."
+  },
+  {
+    "id": "147",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co je to proudění a jak se znázorňuje?",
+    "answer": "Akce běží nepřetržitě a tokeny přijímá a nabízí průběžně, ne až po skončení. U přídavného uzlu režim «stream» – každý prvek se zpracuje hned po přijetí."
+  },
+  {
+    "id": "15b",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou pokročilé toky objektů?",
+    "answer": "• vstupní a výstupní efekty v hranatých závorkách u sponky,\n• «selection» – propustí jen vyhovující objekty; «transformation» – převede objekty na jiný typ,\n• «multicast» – odeslání mnoha příjemcům; «multireceive» – příjem od mnoha odesílatelů."
+  },
+  {
+    "id": "15c",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou množiny parametrů a «centralBuffer»?",
+    "answer": "Množiny parametrů dávají akci alternativní sady vstupů a výstupů; za běhu se použije jedna vstupní a jedna výstupní. «centralBuffer» je objektový uzel sloužící jen jako vyrovnávací paměť."
+  },
+  {
+    "id": "15d",
+    "chapter": "15. Pokročilé diagramy aktivit",
+    "question": "Co jsou stručné diagramy interakcí?",
+    "answer": "Diagramy aktivit, jejichž uzly jsou interakce a výskyty interakcí: větvení (rozhodovací a slučovací uzly), souběh (rozvětvení a spojení), iterace (cykly)."
+  },
+  {
+    "id": "150",
+    "chapter": "Agilní metodiky",
+    "question": "Kdo je prvořadným faktorem v agilních metodikách?",
+    "answer": "Lidé – „jednotlivci a interakce před procesy a nástroji“."
+  },
+  {
+    "id": "151",
+    "chapter": "Agilní metodiky",
+    "question": "K čemu jsou agilní metodiky tolerantní?",
+    "answer": "Ke změnám – „reagovat na změnu před dodržováním plánu“; změny požadavků se vítají i v pozdních fázích."
+  },
+  {
+    "id": "152",
+    "chapter": "Agilní metodiky",
+    "question": "Na koho se zaměřují agilní metodiky?",
+    "answer": "Na zákazníka a spolupráci s ním („spolupráce se zákazníkem před vyjednáváním smluv“) a na tým vývojářů; cílem je častá dodávka fungujícího softwaru."
+  },
+  {
+    "id": "153",
+    "chapter": "Agilní metodiky",
+    "question": "Čemu dávají agilní metodiky přednost?",
+    "answer": "Praktikám před procesy (fungující software před vyčerpávající dokumentací)."
+  },
+  {
+    "id": "154",
+    "chapter": "Agilní metodiky",
+    "question": "Jaký je procesní přístup?",
+    "answer": "Tradiční („těžké“) metodiky řízené plánem, např. vodopád nebo RUP: důraz na definovaný proces, fáze, role, dokumentaci a dodržení plánu; změny jsou drahé. Opak agilního přístupu."
+  }
+]

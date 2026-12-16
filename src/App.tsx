@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { ThemeProvider } from '@/lib/theme'
 import Layout from '@/components/Layout'
@@ -16,6 +17,23 @@ import AdminTests from '@/pages/admin/AdminTests'
 import AdminTestDetail from '@/pages/admin/AdminTestDetail'
 import AdminUsers from '@/pages/admin/AdminUsers'
 
+const SearchTest = lazy(() => import('@/pages/SearchTest'))
+
+function WaitingForAuth() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 5000)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div className="grid min-h-screen place-content-center justify-items-center gap-4 p-6 text-center">
+      <p>{slow ? 'Připojení trvá déle než obvykle. Hledat můžeš i bez přihlášení.' : 'Ověřuji přihlášení…'}</p>
+      <Button asChild><Link to="/search">Test hledání</Link></Button>
+      {slow && <Button variant="outline" onClick={() => window.location.reload()}>Zkusit znovu</Button>}
+    </div>
+  )
+}
+
 function AdminOnly({ children }: { children: ReactNode }) {
   const { profile } = useAuth()
   if (!profile?.is_admin) return <Navigate to="/" replace />
@@ -24,7 +42,11 @@ function AdminOnly({ children }: { children: ReactNode }) {
 
 function Gate() {
   const { session, loading } = useAuth()
-  if (loading) return <Loading />
+  const { pathname } = useLocation()
+  if (pathname === '/search') {
+    return <Layout><Suspense fallback={<Loading />}><SearchTest /></Suspense></Layout>
+  }
+  if (loading) return <WaitingForAuth />
   if (!session) return <AuthPage />
   return (
     <Layout>

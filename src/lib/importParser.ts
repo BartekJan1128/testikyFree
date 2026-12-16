@@ -128,7 +128,8 @@ export function parseJson(input: string): ParseResult {
       const d = o.distractors ?? o.navic
       if (Array.isArray(d)) d.forEach((x) => String(x ?? '').trim() && q.distractors.push(String(x).trim()))
     } else {
-      const rawAnswers = (o.answers ?? o.odpovedi ?? []) as unknown
+      const single = o.answer ?? o.odpoved
+      const rawAnswers = o.answers ?? o.odpovedi ?? (typeof single === 'string' && single.trim() ? [single] : [])
       if (!Array.isArray(rawAnswers)) return errors.push(`Otázka ${i + 1}: "answers" musí být pole.`)
       const correctList = Array.isArray(o.correct) ? o.correct : o.correct != null && typeof o.correct !== 'boolean' ? [o.correct] : []
       const correctIdx = new Set(

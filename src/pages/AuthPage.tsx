@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { errMsg } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 const translate = (m: string) => {
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Server není dostupný. Zkus to později nebo použij Test hledání bez přihlášení.'
   if (/invalid login credentials/i.test(m)) return 'E-mail nebo heslo nesedí.'
   if (/already registered|already exists/i.test(m)) return 'Tenhle e-mail už má účet. Přihlas se.'
   if (/password should be at least/i.test(m)) return 'Heslo musí mít aspoň 6 znaků.'
@@ -163,6 +165,9 @@ export default function AuthPage() {
             <Button type="submit" className="h-10 w-full text-sm" disabled={busy}>
               {busy && <Loader2 className="animate-spin" />}
               {isLogin ? 'Přihlásit se' : 'Vytvořit účet'}
+            </Button>
+            <Button asChild variant="outline" className="w-full">
+              <Link to="/search"><Search /> Test hledání bez přihlášení</Link>
             </Button>
           </form>
         </div>

@@ -1,4 +1,4 @@
-const normalize = (s: string) =>
+export const normalize = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 /**

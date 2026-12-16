@@ -47,13 +47,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Logo compact />
           </Link>
           <nav className="flex h-full min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <NavItem to="/" end>Testy</NavItem>
-            <NavItem to="/history">Historie</NavItem>
+            {session && <NavItem to="/" end>Testy</NavItem>}
+            <NavItem to="/search">Test hledání</NavItem>
+            {session && <NavItem to="/history">Historie</NavItem>}
             {profile?.is_admin && <NavItem to="/admin">Administrace</NavItem>}
           </nav>
           <div className="flex shrink-0 items-center gap-1">
             <ThemeToggle />
-            <DropdownMenu>
+            {!session ? <Button asChild variant="outline" size="sm"><Link to="/">Přihlásit se</Link></Button> : <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 gap-2 px-1.5" aria-label="Účet">
                   <Avatar className="size-6">
@@ -72,7 +73,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   <LogOut /> Odhlásit se
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu>}
           </div>
         </div>
       </header>

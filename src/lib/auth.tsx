@@ -21,14 +21,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileFor, setProfileFor] = useState<string | null | undefined>(undefined)
 
   useEffect(() => {
+    let active = true
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setSessionLoaded(true)
+      if (active) setSession(data.session)
+    }).catch(() => {
+      if (active) setSession(null)
+    }).finally(() => {
+      if (active) setSessionLoaded(true)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s)
     })
-    return () => sub.subscription.unsubscribe()
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   const userId = session?.user.id
@@ -39,9 +46,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfileFor(null)
       return
     }
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
-    setProfile((data as Profile) ?? null)
-    setProfileFor(userId)
+    try {
+      const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+      setProfile((data as Profile) ?? null)
+    } catch {
+      setProfile(null)
+    } finally {
+      setProfileFor(userId)
+    }
   }, [userId])
 
   useEffect(() => {
